@@ -7,8 +7,8 @@ export const Header = () => {
 	const isHome =
 		c.req.path.replace(/\/$/, "") === blogUrl("/").replace(/\/$/, "");
 	return (
-		<header class="fixed inset-x-0 top-0 z-50 col-span-12 h-(--header-height) bg-background">
-			<div class="h-(--header-height) max-w-(--max-width) mx-auto flex justify-between items-center px-4">
+		<header class="flex h-(--header-height) bg-background px-4 md:grid md:grid-cols-12">
+			<div class="h-full flex justify-between items-center md:col-start-5 md:col-end-auto">
 				{isHome ? (
 					<h1 class="text-(length:--header-font-size) font-(--header-font-weight) font-mono">
 						{blogTitle}
