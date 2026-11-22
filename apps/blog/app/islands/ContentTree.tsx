@@ -14,16 +14,14 @@ export default function ContentTree({ headings }: Props) {
 	if (headings.length === 0) return null;
 
 	return (
-		<aside id="entry-toc" aria-label="content-tree">
-			<span class="hidden md:block">content tree</span>
-			<details id="entry-toc-details" open class="md:contents">
-				<summary class="relative flex gap-2 h-10 w-full cursor-pointer list-none items-center justify-left rounded-lg [&::-webkit-details-marker]:hidden md:hidden">
-					<span>content tree</span>
-					<span class="rotate-90" aria-hidden="true">
-						&gt;
-					</span>
-				</summary>
-				<div class="top-full z-50 max-h-[calc(100svh-var(--header-height)-3rem)] overflow-y-auto bg-background md:static md:max-h-none md:overflow-visible md:bg-transparent">
+		<aside
+			id="entry-toc"
+			aria-label="content-tree"
+			class="flex flex-col gap-2 p-4 border-2 border-green-4"
+		>
+			<span>CONTENT TREE</span>
+			<div id="entry-toc-details">
+				<div class="top-full z-50 overflow-y-auto bg-background static max-h-none overflow-visible">
 					<ul
 						id="entry-toc-list"
 						class="space-y-1 overflow-x-hidden px-0 py-0 rounded text-sm bg-green-1 md:rounded-none md:overflow-visible md:bg-transparent md:px-0 md:py-0"
@@ -37,7 +35,7 @@ export default function ContentTree({ headings }: Props) {
 						))}
 					</ul>
 				</div>
-			</details>
+			</div>
 		</aside>
 	);
 }
@@ -56,7 +54,7 @@ function HeadingItem({ heading, depth }: HeadingItemProps) {
 				<a
 					href={heading.href}
 					data-toc-id={heading.id}
-					class="flex w-full max-w-full items-start gap-1 rounded px-2 py-1 text-secondary leading-5 hover:text-hover aria-[current=location]:bg-green-4 aria-[current=location]:text-primary md:w-fit"
+					class="flex w-full max-w-full items-start gap-1 px-2 py-1 text-secondary leading-5 hover:text-hover aria-[current=location]:bg-green-4 aria-[current=location]:text-primary"
 				>
 					<span
 						class="inline-flex size-4 shrink-0 scale-x-75 items-center justify-center font-['Noto_Sans_Mono',monospace] font-bold"

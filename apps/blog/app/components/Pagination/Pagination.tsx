@@ -13,7 +13,9 @@ export function Pagination(props: Props) {
 	return (
 		<div className="flex gap-4 justify-center items-center">
 			{props.hasPrevious && <PagenationLink num={props.currentPage - 1} />}
-			<div className="font-extrabold text-xl">{props.currentPage}</div>
+			<div className="font-extrabold text-xl text-green-6">
+				{props.currentPage}
+			</div>
 			{props.hasNext && <PagenationLink num={props.currentPage + 1} />}
 		</div>
 	);

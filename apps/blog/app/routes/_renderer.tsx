@@ -2,7 +2,7 @@ import { Style } from "hono/css";
 import { jsxRenderer } from "hono/jsx-renderer";
 import { HasIslands, Link, Script } from "honox/server";
 import { Footer } from "../components/Footer/Footer";
-import { Header } from "../islands/Header";
+import { Header } from "../Header/Header";
 import { blogUrl } from "../lib/url";
 
 export default jsxRenderer(({ children }) => {
@@ -36,18 +36,11 @@ export default jsxRenderer(({ children }) => {
 					rel="stylesheet"
 				/>
 			</head>
-			{/*
-			TODO:
-				メディアクエリ周りをいい感じにする。
-				スクリーンサイズに合わせて header と main の width を三段階くらいで調整したい
-			*/}
-			<body>
-				<div className="flex min-h-svh flex-col bg-background text-primary font-mono">
-					<Header />
-					<div aria-hidden="true" class="col-span-12 h-(--header-height)" />
-					<main class="min-w-0 flex-1">{children}</main>
-					<Footer />
-				</div>
+
+			<body class="flex min-h-svh flex-col bg-background text-primary font-mono">
+				<Header />
+				<main class="min-w-0 flex-1 px-4">{children}</main>
+				<Footer />
 			</body>
 		</html>
 	);

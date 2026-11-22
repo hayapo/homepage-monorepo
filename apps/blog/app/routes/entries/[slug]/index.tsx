@@ -17,19 +17,19 @@ export default createRoute(
 		if (!entry) return c.notFound();
 
 		return c.render(
-			<div className="relative left-1/2 grid w-[calc(100vw-2rem)] max-w-384 min-w-0 -translate-x-1/2 grid-cols-1 gap-2 md:grid-cols-12 md:gap-0">
-				<div className="sticky top-(--header-height) z-40 mx-auto w-full max-w-200 max-h-[calc(100svh-var(--header-height))] bg-background md:mx-0 md:justify-self-end md:bg-inherit md:overflow-hidden md:pr-4 md:w-full md:col-span-3">
+			<div className="relative grid w-full grid-cols-1 gap-4 md:grid-cols-12 md:gap-0">
+				<div className="ml-8 hidden md:block md:col-span-3 md:col-start-1 md:top-(--header-height) md:sticky md:self-start">
 					<ContentTree headings={entry.headings} />
 				</div>
-				<div className="mx-auto w-full max-w-240 min-w-0 md:mx-0 md:col-span-9 md:col-start-4">
+				<div className="flex flex-col gap-4 w-full mx-auto md:max-w-2xl md:mx-0 md:col-start-5 md:col-end-13">
 					<a
 						href={blogUrl("/")}
-						className="mb-2 hidden w-fit text-sm text-secondary hover:text-hover sm:block"
+						className="mb-2 w-fit text-sm text-secondary hover:text-hover"
 					>
 						‹ 記事一覧へ
 					</a>
 					<article className="article min-w-0 pb-8">
-						<div className="flex flex-wrap items-baseline gap-x-3 text-secondary font-mono">
+						<div className="flex flex-wrap items-baseline gap-2 text-secondary font-mono">
 							<time className="italic text-[1.1em]">
 								{entry.frontmatter.publishedAt}
 							</time>
