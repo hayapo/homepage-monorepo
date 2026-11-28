@@ -87,6 +87,14 @@ Worker（`homepage`・`blog`・`admin`）ごとに、ダッシュボードの Se
 | `blog`     | `pnpm turbo run build --filter=blog`       | `cd apps/blog && npx wrangler deploy`                                                | `apps/blog/**`, `packages/**`, `pnpm-lock.yaml`          |
 | `admin`    | `pnpm turbo run build --filter=admin`      | `cd apps/admin && npx wrangler d1 migrations apply DB --remote && npx wrangler deploy` | `apps/admin/**`, `packages/**`, `pnpm-lock.yaml`         |
 
+- **homepage と blog は、接続した時点で本番が切り替わります。** 接続すると最初のデプロイが走り、`hayapo.dev/*` と `hayapo.dev/blog*` の route が有効になるためです。旧構成（Pages とリバースプロキシ）から移すときは、次の順に続けて行います。
+  1. 旧 Pages の最新デプロイの URL を控える（戻すときに使う）。
+  2. Worker `hayapo-dev-reverse-proxy` の route を削除する。
+  3. Pages から `hayapo.dev` と `blog.hayapo.dev` のカスタムドメインを外す。
+  4. DNS で `hayapo.dev` と `blog.hayapo.dev` を `AAAA 100::`（プロキシ有効）にし、上の表の Redirect Rule を作る。
+  5. homepage と blog の Workers Builds を接続する。
+  6. `curl -I` で `/`、`/blog/`、`/blog/entries/<slug>/`、旧 URL の `/blog/<slug>`（301）、`blog.hayapo.dev/...`（301）を確かめる。おかしければ 2〜4 を逆の順に戻す。
+- admin は `admin.hayapo.dev` の新しいサブドメインなので、いつ接続しても既存のサイトには影響しません。
 - Production branch は `main`、Non-production branch のビルドはオフにします。
 - Worker 名は各 `wrangler.jsonc` の `name` と一致させます。
 - admin が記事をコミットすると、watch paths により blog だけが再ビルドされます。
