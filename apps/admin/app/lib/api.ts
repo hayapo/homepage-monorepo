@@ -182,7 +182,21 @@ export const api = new Hono<Env>()
 		if (error instanceof ConflictError)
 			return c.json({ error: error.message }, 409);
 		console.error(error);
-		const status =
-			error instanceof GitHubError && error.status === 401 ? 401 : 500;
-		return c.json({ error: "サーバーでエラーが起きました" }, status);
+		if (error instanceof GitHubError && error.status === 401)
+			return c.json(
+				{ error: "GitHub の認証が切れています。もう一度やり直してください" },
+				401,
+			);
+		if (
+			error instanceof GitHubError &&
+			(error.status === 403 || error.status === 404)
+		)
+			return c.json(
+				{
+					error:
+						"GitHub が書き込みを拒否しました。GitHub App の Contents の権限が Read and write か、homepage-monorepo にインストールされているかを確かめてください",
+				},
+				403,
+			);
+		return c.json({ error: "サーバーでエラーが起きました" }, 500);
 	});

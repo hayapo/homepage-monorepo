@@ -45,9 +45,19 @@ const autosaveKey = (draftId: string | null, publishedSlug: string | null) =>
 const SERVER = import.meta.env.SSR || import.meta.env.MODE === "production";
 const serverOnlyError = () => Promise.reject(new Error("browser only"));
 
+const pageCss = () =>
+	[...document.styleSheets]
+		.flatMap((sheet) => {
+			try {
+				return [...sheet.cssRules].map((rule) => rule.cssText);
+			} catch {
+				return [];
+			}
+		})
+		.join("\n");
+
 export default function Editor(props: EditorProps) {
 	const host = useRef<HTMLDivElement>(null);
-	const frame = useRef<HTMLIFrameElement>(null);
 	const view = useRef<EditorHandle | null>(null);
 	const session = useRef({
 		draftId: props.draftId,
@@ -56,7 +66,6 @@ export default function Editor(props: EditorProps) {
 		dirty: false,
 		tempUrls: new Map<string, string>(),
 		serverImages: new Set<string>(),
-		css: "",
 		preview: false,
 	});
 	const [slug, setSlug] = useState(props.slug);
@@ -66,6 +75,7 @@ export default function Editor(props: EditorProps) {
 	const [busy, setBusy] = useState("");
 	const [message, setMessage] = useState("");
 	const [preview, setPreview] = useState(false);
+	const [previewHtml, setPreviewHtml] = useState("");
 
 	const resolveImage = (name: string): string | null => {
 		const s = session.current;
@@ -304,14 +314,7 @@ export default function Editor(props: EditorProps) {
 		setBusy("本番プレビューを作成中…");
 		setMessage("");
 		try {
-			const s = session.current;
 			const source = editor.doc();
-			if (!s.css) {
-				const href = document.querySelector<HTMLLinkElement>(
-					'link[rel="stylesheet"]',
-				)?.href;
-				s.css = href ? await (await fetch(href)).text() : "";
-			}
 			const { referencedImages } = await (SERVER
 				? serverOnlyError()
 				: import("../lib/validate"));
@@ -326,11 +329,11 @@ export default function Editor(props: EditorProps) {
 			const html = await previewDocument({
 				source,
 				images,
-				css: s.css,
+				css: pageCss(),
 				dates: publishDates(),
 				dark: document.documentElement.classList.contains("dark"),
 			});
-			if (frame.current) frame.current.srcdoc = html;
+			setPreviewHtml(html);
 			session.current.preview = true;
 			setPreview(true);
 		} catch (error) {
@@ -405,39 +408,42 @@ export default function Editor(props: EditorProps) {
 					</button>
 				</span>
 			</div>
-			{busy && <p class="text-secondary text-sm">{busy}</p>}
-			{message && (
-				<p
-					role="alert"
-					class="border border-red-500 bg-red-500/10 px-2 py-1 text-sm"
-				>
-					{message}
-				</p>
-			)}
-			{restore && (
-				<div class="flex flex-wrap items-center gap-2 border border-amber-500 bg-amber-500/10 px-2 py-1 text-sm">
-					前回の編集の続きがあります（
-					{new Date(restore.savedAt).toLocaleString("ja-JP")}）
-					<button type="button" class="admin-button" onClick={doRestore}>
-						復元
-					</button>
-					<button type="button" class="admin-button" onClick={discardRestore}>
-						破棄
-					</button>
-				</div>
-			)}
+			<div class="flex flex-col gap-3 empty:hidden">
+				{busy && <p class="text-secondary text-sm">{busy}</p>}
+				{message && (
+					<p
+						role="alert"
+						class="border border-red-500 bg-red-500/10 px-2 py-1 text-sm"
+					>
+						{message}
+					</p>
+				)}
+				{restore && (
+					<div class="flex flex-wrap items-center gap-2 border border-amber-500 bg-amber-500/10 px-2 py-1 text-sm">
+						前回の編集の続きがあります（
+						{new Date(restore.savedAt).toLocaleString("ja-JP")}）
+						<button type="button" class="admin-button" onClick={doRestore}>
+							復元
+						</button>
+						<button type="button" class="admin-button" onClick={discardRestore}>
+							破棄
+						</button>
+					</div>
+				)}
+			</div>
 			<div
 				ref={host}
 				class="admin-editor"
 				style={{ display: preview ? "none" : "block" }}
 			/>
-			<iframe
-				ref={frame}
-				title="本番プレビュー"
-				sandbox=""
-				class="admin-preview"
-				style={{ display: preview ? "block" : "none" }}
-			/>
+			{preview && (
+				<iframe
+					title="本番プレビュー"
+					sandbox=""
+					srcdoc={previewHtml}
+					class="admin-preview"
+				/>
+			)}
 		</div>
 	);
 }
