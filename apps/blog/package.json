@@ -13,6 +13,7 @@
 	"private": true,
 	"dependencies": {
 		"@mdx-js/rollup": "^3.1.1",
+		"@repo/blog-content": "workspace:*",
 		"@repo/ui": "workspace:*",
 		"hono": "4.13.17",
 		"honox": "0.1.62",

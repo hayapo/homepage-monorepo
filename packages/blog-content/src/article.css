@@ -1,3 +1,11 @@
+:root {
+	--article-h1-size: clamp(1.125rem, 0.943rem + 0.91vw, 1.625rem);
+	--article-h2-size: clamp(1rem, 0.818rem + 0.91vw, 1.5rem);
+	--article-h3-size: clamp(0.9375rem, 0.7555rem + 0.91vw, 1.4375rem);
+	--article-h4-size: clamp(0.875rem, 0.83rem + 0.23vw, 1rem);
+	--article-h5-size: clamp(0.75rem, 0.705rem + 0.23vw, 0.875rem);
+}
+
 .article {
 	overflow-wrap: anywhere;
 	font-family: var(--font-sans);
@@ -58,31 +66,31 @@
 	}
 
 	:where(h1) {
-		font-size: clamp(1.125rem, 0.943rem + 0.91vw, 1.625rem);
+		font-size: var(--article-h1-size);
 		font-weight: 600;
 		@apply mt-12 mb-4;
 	}
 
 	:where(h2) {
-		font-size: clamp(1rem, 0.818rem + 0.91vw, 1.5rem);
+		font-size: var(--article-h2-size);
 		font-weight: 600;
 		@apply mt-10 mb-2;
 	}
 
 	:where(h3) {
-		font-size: clamp(0.9375rem, 0.7555rem + 0.91vw, 1.4375rem);
+		font-size: var(--article-h3-size);
 		font-weight: 600;
 		@apply mt-8 mb-2;
 	}
 
 	:where(h4) {
-		font-size: clamp(0.875rem, 0.83rem + 0.23vw, 1rem);
+		font-size: var(--article-h4-size);
 		font-weight: 500;
 		@apply mt-6 mb-1;
 	}
 
 	:where(h5) {
-		font-size: clamp(0.75rem, 0.705rem + 0.23vw, 0.875rem);
+		font-size: var(--article-h5-size);
 		font-weight: 500;
 		@apply mt-6;
 	}

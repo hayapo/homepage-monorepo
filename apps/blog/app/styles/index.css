@@ -1,6 +1,7 @@
 @import "tailwindcss" source("../../app");
-@import "./article.css";
+@import "@repo/blog-content/article.css";
 @import "@repo/ui/index.css";
+@source "../../../../packages/blog-content/src/Article.tsx";
 
 @theme {
 	--text-header: var(--header-fontsize);
