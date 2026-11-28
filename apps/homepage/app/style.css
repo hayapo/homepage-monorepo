@@ -1,1 +1,16 @@
-@import 'tailwindcss' source('../app');
+@import "tailwindcss" source("../app");
+@import "@repo/ui/index.css";
+
+@theme {
+	--color-primary: var(--color-gray-12);
+	--color-secondary: var(--color-gray-11);
+}
+
+html {
+	scrollbar-gutter: stable;
+}
+
+::selection {
+	color: var(--color-green-12);
+	background-color: var(--color-green-4);
+}
