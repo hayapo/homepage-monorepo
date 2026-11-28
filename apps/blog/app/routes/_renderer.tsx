@@ -14,7 +14,7 @@ export default jsxRenderer(({ children }, c) => {
 				<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 				<title>hayapo.dev</title>
 				<meta name="author" content="hayapo" />
-				<link rel="icon" href={blogUrl("/favicon.ico")} />
+				<link rel="icon" type="image/png" href={blogUrl("/favicon.png")} />
 				{/* 遷移アニメーションの対象（タイトルと公開日）が解析されるまで描画を待つ */}
 				{c.req.path.startsWith(blogUrl("/entries/")) &&
 					// hono/jsx の <link> は blocking 属性を取り除くので、生の HTML で出す

@@ -227,7 +227,7 @@ export default defineConfig(({ mode }) => {
 							: [
 									new RegExp(`^${basePath}/(?:@|node_modules/|app/.*\\.tsx?$)`),
 								]),
-						/\/favicon\.ico(?:\?|$)/,
+						/\/favicon\.png(?:\?|$)/,
 					],
 				},
 				client: {
