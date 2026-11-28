@@ -192,6 +192,7 @@ export default defineConfig(({ mode }) => {
 	const basePath = base.replace(/\/$/, "");
 	return {
 		base,
+		server: { port: 5174, strictPort: true },
 		root,
 		build: {
 			modulePreload: {
