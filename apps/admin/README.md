@@ -44,6 +44,8 @@
    - アプリケーションの AUD タグとチームのドメインを、`wrangler.jsonc` の `ACCESS_AUD`・`ACCESS_TEAM_DOMAIN`（例: `<team>.cloudflareaccess.com`）に書く。許可するメールアドレスは公開リポジトリに載せないため、`wrangler.jsonc` には書かず、上の `ACCESS_ALLOWED_EMAIL` の secret で入れる。値は、Access が受け取る GitHub のプライマリのメールアドレスと同じにする。
    - どれかが空だと、Worker はすべてのリクエストに 404 を返します（fail closed）。
 6. **Workers Builds** を接続する（設定は `apps/blog/README.md` の「Workers Builds」）。デプロイのたびに D1 の migration を先に流します。
+   - push してもビルドが始まらないときは、GitHub の https://github.com/settings/installations で、Cloudflare Workers and Pages の App が `homepage-monorepo` にアクセスできるかを確かめる（Only select repositories の場合は、このリポジトリを選ぶ）。
+   - Worker の名前は `wrangler.jsonc` の `name`（`blog-admin`）と同じにする。
 
 ## 開発
 
