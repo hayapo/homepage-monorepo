@@ -45,11 +45,14 @@ pnpm --filter blog exec wrangler dev
 
 | 対象                | Cloudflareの設定                  | 処理                                        |
 | ------------------- | --------------------------------- | ------------------------------------------- |
-| `hayapo.dev`        | Custom Domain                     | homepage Workerへ配信                       |
-| `hayapo.dev/blog/*` | Worker Route                      | blog Workerへ配信                           |
+| `hayapo.dev/*`      | Worker Route                      | homepage Workerへ配信                       |
+| `hayapo.dev/blog*`  | Worker Route（より具体的なので優先） | blog Workerへ配信                           |
 | `hayapo.dev/blog`   | Redirect Rules（Single Redirect） | `https://hayapo.dev/blog/`へ308リダイレクト |
+| `blog.hayapo.dev/*` | Redirect Rules（Single Redirect） | `https://hayapo.dev/blog/<パス>`へ301リダイレクト |
 
-Custom DomainとWorker Routeは各アプリの `wrangler.jsonc` に宣言してあり、デプロイ時にCloudflareへ反映されます。アプリ内でWorker間の振り分けは行いません。
+Worker Routeは各アプリの `wrangler.jsonc` に宣言してあり、デプロイ時にCloudflareへ反映されます。アプリ内でWorker間の振り分けは行いません。`workers_dev` と `preview_urls` は無効にしてあり、公開の入口は `hayapo.dev` だけです。Routeを使うため、`hayapo.dev` にはプロキシ有効のDNSレコード（例：`AAAA 100::`）が必要です。
+
+旧Astro版の記事URL `/blog/<slug>` は、Worker（`app/server.ts`）が `/blog/entries/<slug>/` へ301リダイレクトします。存在しないslugは404です。
 
 Redirect RuleはCloudflareダッシュボードで `hayapo.dev` のルール作成画面から設定します。
 
@@ -65,6 +68,8 @@ Redirect RuleはCloudflareダッシュボードで `hayapo.dev` のルール作�
 
 Cloudflareの設定はローカルには適用されません。開発中はブログのポートへ直接アクセスします。ブログのVite開発サーバーには、ローカルでの `/blog` → `/blog/` のリダイレクトを残しています。
 
+本番のデプロイは Cloudflare Workers Builds が `main` への push を受けて行います（設定は下記）。手元からのデプロイは非常時だけにします。
+
 ```sh
 pnpm --filter homepage run deploy
 pnpm --filter blog run deploy
@@ -72,4 +77,17 @@ pnpm --filter blog run deploy
 
 `apps/blog/config.ts` はCloudflareのRouteを自動変更しません。公開パスを変更する場合は `wrangler.jsonc` のRouteとCloudflareのRedirect Ruleも合わせて更新します。`/` に配置する場合は、ホームページとドメインを共有する現在の振り分けも見直してください。
 
-Cloudflare Workers Buildsの監視対象には、各アプリに加え、共通パッケージ、lockfileを含めます。
+## Workers Builds
+
+Worker（`homepage`・`blog`・`admin`）ごとに、ダッシュボードの Settings → Build で次のように設定します。Root directory はリポジトリのルートです（pnpm のワークスペースと `packages/*` を解決するため）。
+
+| Worker     | Build command                              | Deploy command                                                                       | Build watch paths                                        |
+| ---------- | ------------------------------------------ | ------------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| `homepage` | `pnpm turbo run build --filter=homepage`   | `cd apps/homepage && npx wrangler deploy`                                            | `apps/homepage/**`, `packages/**`, `pnpm-lock.yaml`      |
+| `blog`     | `pnpm turbo run build --filter=blog`       | `cd apps/blog && npx wrangler deploy`                                                | `apps/blog/**`, `packages/**`, `pnpm-lock.yaml`          |
+| `admin`    | `pnpm turbo run build --filter=admin`      | `cd apps/admin && npx wrangler d1 migrations apply DB --remote && npx wrangler deploy` | `apps/admin/**`, `packages/**`, `pnpm-lock.yaml`         |
+
+- Production branch は `main`、Non-production branch のビルドはオフにします。
+- Worker 名は各 `wrangler.jsonc` の `name` と一致させます。
+- admin が記事をコミットすると、watch paths により blog だけが再ビルドされます。
+- ロールバックはダッシュボードの Deployments から前の版を選びます（`wrangler rollback` でも可）。
