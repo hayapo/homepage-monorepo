@@ -16,7 +16,7 @@
 		{
 			"binding": "DB",
 			"database_name": "admin-drafts",
-			"database_id": "00000000-0000-0000-0000-000000000000",
+			"database_id": "cab6dc73-3a7b-468a-86c4-2295a8df2232",
 			"migrations_dir": "migrations"
 		}
 	],
@@ -26,8 +26,7 @@
 	"vars": {
 		"GITHUB_REPO": "hayapo/homepage-monorepo",
 		"ALLOWED_GITHUB_LOGIN": "hayapo",
-		"ACCESS_TEAM_DOMAIN": "",
-		"ACCESS_AUD": "",
-		"ACCESS_ALLOWED_EMAIL": ""
+		"ACCESS_TEAM_DOMAIN": "hayapo.cloudflareaccess.com",
+		"ACCESS_AUD": "db9fb91c44b10e4f8e082a20ad3644ee4f584b36179d59f3e643429ee8cb6970"
 	}
 }

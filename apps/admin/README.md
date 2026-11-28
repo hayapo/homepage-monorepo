@@ -36,11 +36,12 @@
    npx wrangler secret put GITHUB_APP_CLIENT_SECRET
    npx wrangler secret put GITHUB_READ_TOKEN
    npx wrangler secret put COOKIE_KEY   # 32文字以上のランダムな文字列（例: openssl rand -base64 48）
+   npx wrangler secret put ACCESS_ALLOWED_EMAIL   # Access の Policy に入れたメールアドレス
    ```
 5. **Cloudflare Access**（Zero Trust）
    - Settings → Authentication で GitHub をログイン方法に追加し、ワンタイムコードは無効にする。
    - Access → Applications で `admin.hayapo.dev` 全体を対象に Self-hosted アプリケーションを作る。Policy は Include に自分のメールアドレス、Require に Login Method = GitHub。Session Duration は 24h。
-   - アプリケーションの AUD タグとチームのドメインを、`wrangler.jsonc` の `ACCESS_AUD`・`ACCESS_TEAM_DOMAIN`（例: `<team>.cloudflareaccess.com`）に書く。`ACCESS_ALLOWED_EMAIL` に自分のメールアドレスを書く。
+   - アプリケーションの AUD タグとチームのドメインを、`wrangler.jsonc` の `ACCESS_AUD`・`ACCESS_TEAM_DOMAIN`（例: `<team>.cloudflareaccess.com`）に書く。許可するメールアドレスは公開リポジトリに載せないため、`wrangler.jsonc` には書かず、上の `ACCESS_ALLOWED_EMAIL` の secret で入れる。値は、Access が受け取る GitHub のプライマリのメールアドレスと同じにする。
    - どれかが空だと、Worker はすべてのリクエストに 404 を返します（fail closed）。
 6. **Workers Builds** を接続する（設定は `apps/blog/README.md` の「Workers Builds」）。デプロイのたびに D1 の migration を先に流します。
 
