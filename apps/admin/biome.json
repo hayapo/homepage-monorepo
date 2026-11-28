@@ -1,0 +1,12 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.6.7/schema.json",
+	"extends": ["../../packages/biome-config/biome.json"],
+	"overrides": [
+		{
+			"includes": ["app/global.d.ts"],
+			"linter": {
+				"rules": { "style": { "useShorthandFunctionType": "off" } }
+			}
+		}
+	]
+}

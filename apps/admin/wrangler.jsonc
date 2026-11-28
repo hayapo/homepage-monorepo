@@ -1,0 +1,33 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "admin",
+	"routes": [{ "pattern": "admin.hayapo.dev", "custom_domain": true }],
+	"workers_dev": false,
+	"preview_urls": false,
+	"main": "./dist/index.js",
+	"compatibility_date": "2026-03-22",
+	"compatibility_flags": ["nodejs_compat"],
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS",
+		"run_worker_first": true
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "admin-drafts",
+			"database_id": "00000000-0000-0000-0000-000000000000",
+			"migrations_dir": "migrations"
+		}
+	],
+	"r2_buckets": [
+		{ "binding": "DRAFT_IMAGES", "bucket_name": "admin-draft-images" }
+	],
+	"vars": {
+		"GITHUB_REPO": "hayapo/homepage-monorepo",
+		"ALLOWED_GITHUB_LOGIN": "hayapo",
+		"ACCESS_TEAM_DOMAIN": "",
+		"ACCESS_AUD": "",
+		"ACCESS_ALLOWED_EMAIL": ""
+	}
+}

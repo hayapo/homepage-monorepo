@@ -1,0 +1,139 @@
+.admin-editor .cm-editor {
+	font-family: var(--font-sans);
+	font-size: 1rem;
+	background: transparent;
+	color: var(--color-primary);
+}
+
+.admin-editor .cm-editor.cm-focused {
+	outline: none;
+}
+
+.admin-editor .cm-content {
+	line-height: 170%;
+	padding-bottom: 40vh;
+	caret-color: var(--color-primary);
+}
+
+.admin-editor
+	:is(.cm-lp-h1, .cm-lp-h2, .cm-lp-h3, .cm-lp-h4, .cm-lp-h5, .cm-lp-h6) {
+	font-family: var(--font-mono);
+	padding-top: 0.75em;
+}
+
+.cm-lp-h1 {
+	font-size: var(--article-h1-size);
+	font-weight: 600;
+}
+.cm-lp-h2 {
+	font-size: var(--article-h2-size);
+	font-weight: 600;
+}
+.cm-lp-h3 {
+	font-size: var(--article-h3-size);
+	font-weight: 600;
+}
+.cm-lp-h4 {
+	font-size: var(--article-h4-size);
+	font-weight: 500;
+}
+.cm-lp-h5,
+.cm-lp-h6 {
+	font-size: var(--article-h5-size);
+	font-weight: 500;
+}
+
+.cm-lp-hmark {
+	font-size: 0.8em;
+}
+
+.cm-lp-strong {
+	font-weight: 700;
+}
+.cm-lp-em {
+	font-style: italic;
+}
+.cm-lp-del {
+	text-decoration: line-through;
+}
+.cm-lp-code {
+	font-family: var(--font-mono);
+	font-size: 0.875rem;
+}
+.cm-lp-link {
+	@apply underline underline-offset-3 decoration-green-8;
+}
+
+.cm-lp-frontmatter {
+	@apply bg-gray-2 text-secondary font-mono text-sm;
+}
+.cm-lp-hint {
+	@apply ml-3 text-xs text-gray-9;
+}
+
+.cm-lp-quote {
+	@apply border-l-3 pl-4 border-gray-8 text-gray-10 italic;
+}
+.cm-lp-bullet {
+	@apply inline-block w-4 text-center;
+}
+.cm-lp-hr {
+	@apply border-b border-gray-7;
+}
+
+.cm-lp-codeblock {
+	font-family: var(--font-mono);
+	font-size: 0.875rem;
+	line-height: 2;
+	background: #1e1e1e;
+	color: #d4d4d4;
+}
+.cm-lp-code-first {
+	@apply rounded-t;
+}
+.cm-lp-code-last {
+	@apply rounded-b;
+}
+.cm-lp-codelang {
+	@apply text-xs text-gray-9;
+}
+
+.cm-lp-img {
+	display: block;
+	max-width: 100%;
+	margin-block: 1rem;
+}
+.cm-lp-img-missing {
+	@apply border border-dashed border-gray-8 px-2 text-sm text-gray-10;
+}
+
+.cm-lp-fnref {
+	@apply mx-0.5 text-green-11;
+	font-size: 0.75em;
+}
+.cm-lp-fnnum {
+	@apply mr-1 text-secondary;
+}
+.cm-lp-fndef {
+	@apply text-sm;
+}
+.cm-lp-footnotes {
+	@apply mt-10 border-t border-gray-7 pt-4 text-sm;
+
+	ol {
+		@apply pl-8 list-decimal;
+	}
+}
+.cm-lp-fntip {
+	@apply max-w-sm p-2 text-sm;
+}
+
+.admin-preview {
+	width: 100%;
+	height: calc(100svh - 10rem);
+	border: 1px solid var(--color-gray-6);
+}
+
+.mdx-unsupported {
+	@apply border border-dashed border-gray-8 px-1 text-sm text-gray-10;
+}

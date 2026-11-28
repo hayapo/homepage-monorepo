@@ -1,0 +1,18 @@
+@import "tailwindcss" source("../app");
+@import "@repo/blog-content/article.css";
+@import "@repo/ui/index.css";
+@import "./editor/editor.css";
+@source "../../../packages/blog-content/src/Article.tsx";
+
+@theme {
+	--color-primary: var(--color-gray-12);
+	--color-secondary: var(--color-gray-11);
+}
+
+.admin-button {
+	@apply inline-block border border-gray-7 px-2 py-0.5 text-sm hover:bg-gray-3 disabled:opacity-50;
+}
+
+.admin-primary {
+	@apply border-green-8 bg-green-4 text-green-12 hover:bg-green-5;
+}

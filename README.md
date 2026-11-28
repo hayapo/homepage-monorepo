@@ -8,10 +8,12 @@
 
 - `apps/blog` - ブログ本体。HonoX + Vite で構成されていて、mdxで記事を執筆する。
 - `apps/homepage` - メインの Web サイト（HonoX + Vite）
+- `apps/admin` - ブラウザで記事を書いて公開する編集画面。詳しくは [admin の README](apps/admin/README.md)
 
 ### Packages
 
 - `packages/ui` - 共有 UI コンポーネント
+- `packages/blog-content` - blog と admin で共有する記事まわり（カテゴリー、MDX のプラグイン、記事のレイアウトと CSS）
 - `packages/biome-config` - Biome 設定の共通化
 - `packages/typescript-config` - TypeScript 設定の共通化
 
@@ -34,7 +36,10 @@ pnpm build   # 全体ビルド
 pnpm lint    # lint
 pnpm check   # Biome check
 pnpm format  # Biome fix
+pnpm test    # テスト（admin）
 ```
+
+`main` への push と PR では、GitHub Actions（`.github/workflows/ci.yml`）が `biome check` を実行します。デプロイは Cloudflare Workers Builds が行います。
 
 特定のアプリのみ起動する場合:
 
