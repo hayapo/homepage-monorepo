@@ -20,6 +20,9 @@
     "biome:fix": {
       "dependsOn": ["^biome:fix"]
     },
+    "test": {
+      "dependsOn": ["^build"]
+    },
     "dev": {
       "cache": false,
       "persistent": true

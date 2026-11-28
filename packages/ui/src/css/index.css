@@ -3,5 +3,5 @@
 @import "./syntax-highlight.css";
 
 @theme inline {
-  --color-hover: var(--color-green-8);
+	--color-hover: var(--color-green-8);
 }

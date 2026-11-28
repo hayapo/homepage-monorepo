@@ -1,8 +1,8 @@
 :root {
-  --max-width: 800px;
-  --header-height: 56px;
-  --header-font-size: 1.25rem;
-  --header-font-weight: 800;
+	--max-width: 800px;
+	--header-height: 56px;
+	--header-font-size: 1.25rem;
+	--header-font-weight: 800;
 }
 
 /* header・各ページ・footer 共通の列。本文は content、目次やカテゴリーは side に置く */

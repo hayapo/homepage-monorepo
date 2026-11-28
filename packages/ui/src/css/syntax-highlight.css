@@ -1,6 +1,6 @@
 code {
-  font-size: 0.875rem;
-  line-height: 2 !important;
+	font-size: 0.875rem;
+	line-height: 2 !important;
 }
 
 code[data-theme],
@@ -37,56 +37,56 @@ code[data-line-numbers-max-digits="4"] > [data-line]::before {
 }
 
 figure[data-rehype-pretty-code-figure] [data-line] {
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
-  border-left-width: 4px;
-  border-left-style: solid;
-  border-color: transparent;
+	padding-left: 0.5rem;
+	padding-right: 0.5rem;
+	border-left-width: 4px;
+	border-left-style: solid;
+	border-color: transparent;
 }
 
 figure[data-rehype-pretty-code-figure] span[data-line][data-highlighted-line] {
-  background-color: var(--color-green-a5);
-  border-color: var(--color-green-10);
+	background-color: var(--color-green-a5);
+	border-color: var(--color-green-10);
 }
 
 figure[data-rehype-pretty-code-figure] {
 	width: 100%;
-  margin-top: 1rem;
+	margin-top: 1rem;
 }
 
 figure[data-rehype-pretty-code-figure]:has(> [data-rehype-pretty-code-title])
 	pre {
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
+	border-top-left-radius: 0;
+	border-top-right-radius: 0;
 }
 
 [data-rehype-pretty-code-figure] pre {
-  padding: 0.5rem;
-  overflow-x: auto;
-  border-radius: 0.5rem;
+	padding: 0.5rem;
+	overflow-x: auto;
+	border-radius: 0.5rem;
 }
 
 figcaption[data-rehype-pretty-code-title] {
 	/* @apply bg-gray-300 dark:bg-gray-700 text-sm py-2 px-4 rounded-t-lg dark:text-gray-12; */
-  background-color: var(--color-gray-7);
-  color: var(--color-gray-12);
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
-  padding-left: 1rem;
-  padding-right: 1rem;
-  border-top-left-radius: 0.5rem;
-  border-top-right-radius: 0.5rem;
+	background-color: var(--color-gray-7);
+	color: var(--color-gray-12);
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+	padding-top: 0.5rem;
+	padding-bottom: 0.5rem;
+	padding-left: 1rem;
+	padding-right: 1rem;
+	border-top-left-radius: 0.5rem;
+	border-top-right-radius: 0.5rem;
 }
 
 td > code,
 p > code,
 li > code {
 	/* @apply bg-gray-4 mx-1 p-1 rounded-sm; */
-  background-color: var(--color-gray-5);
-  margin-left: 0.25rem;
-  margin-right: 0.25rem;
-  padding: 0.25rem;
-  border-radius: 0.25rem;
+	background-color: var(--color-gray-5);
+	margin-left: 0.25rem;
+	margin-right: 0.25rem;
+	padding: 0.25rem;
+	border-radius: 0.25rem;
 }

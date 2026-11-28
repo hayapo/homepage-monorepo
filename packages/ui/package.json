@@ -1,29 +1,33 @@
 {
-  "name": "@repo/ui",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "type": "module",
-  "sideEffects": [
-    "*.css"
-  ],
-  "exports": {
-    "./index.css": "./src/css/index.css"
-  },
-  "scripts": {},
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
-  },
-  "devDependencies": {
-    "@biomejs/biome": "2.6.7",
-    "@repo/biome-config": "workspace:*",
-    "@repo/typescript-config": "workspace:*",
-    "@types/react": "19.3.0",
-    "@types/react-dom": "19.3.0",
-    "typescript": "7.0.2"
-  }
+	"name": "@repo/ui",
+	"version": "1.0.0",
+	"description": "",
+	"main": "index.js",
+	"type": "module",
+	"sideEffects": [
+		"*.css"
+	],
+	"exports": {
+		"./index.css": "./src/css/index.css"
+	},
+	"scripts": {
+		"lint": "biome lint .",
+		"biome:check": "biome check .",
+		"biome:fix": "biome check --fix ."
+	},
+	"keywords": [],
+	"author": "",
+	"license": "ISC",
+	"dependencies": {
+		"react": "19.3.1",
+		"react-dom": "19.3.1"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.7",
+		"@repo/biome-config": "workspace:*",
+		"@repo/typescript-config": "workspace:*",
+		"@types/react": "19.3.0",
+		"@types/react-dom": "19.3.0",
+		"typescript": "7.0.2"
+	}
 }

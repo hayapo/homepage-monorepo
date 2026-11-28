@@ -4,7 +4,12 @@
 	"overrides": [
 		{
 			"includes": ["app/entries/**/*.mdx"],
-			"formatter": { "enabled": false }
+			"formatter": {
+				"enabled": false
+			}
 		}
-	]
+	],
+	"files": {
+		"includes": ["!**/tsconfig.json", "!**/README.md", "!app/entries/**/*.svg"]
+	}
 }

@@ -6,7 +6,8 @@
     "dev": "turbo run dev",
     "lint": "turbo run lint",
     "check": "turbo run biome:check",
-    "format": "turbo run biome:fix"
+    "format": "turbo run biome:fix",
+    "test": "turbo run test"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",
