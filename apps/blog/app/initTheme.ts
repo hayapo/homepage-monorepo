@@ -1,8 +1,8 @@
-const media = window.matchMedia('(prefers-color-scheme: dark)');
+const media = window.matchMedia("(prefers-color-scheme: dark)");
 
 const applyTheme = () => {
-	document.documentElement.classList.toggle('dark', media.matches);
+	document.documentElement.classList.toggle("dark", media.matches);
 };
 
 applyTheme();
-media.addEventListener('change', applyTheme);
+media.addEventListener("change", applyTheme);

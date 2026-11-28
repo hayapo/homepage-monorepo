@@ -6,7 +6,11 @@ const handler: ErrorHandler = (e, c) => {
 	}
 	console.error(e.message);
 	c.status(500);
-	return c.render("Internal Server Error");
+	return c.render(
+		<div className="page-grid">
+			<p className="col-[content]">Internal Server Error</p>
+		</div>,
+	);
 };
 
 export default handler;

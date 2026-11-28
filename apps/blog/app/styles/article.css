@@ -1,5 +1,10 @@
 .article {
 	overflow-wrap: anywhere;
+	font-family: var(--font-sans);
+
+	:where(h1, h2, h3, h4, h5, h6, code, pre, kbd, samp) {
+		font-family: var(--font-mono);
+	}
 
 	:where(h1, h2, h3, h4, h5, h6) {
 		scroll-margin-top: calc(var(--header-height) + 1rem);
@@ -31,10 +36,6 @@
 		margin-bottom: 1.25em;
 	}
 
-	h1::before {
-		content: "# ";
-		font-size: 0.8em;
-	}
 	h2::before {
 		content: "## ";
 		font-size: 0.8em;
@@ -59,30 +60,31 @@
 	:where(h1) {
 		font-size: clamp(1.125rem, 0.943rem + 0.91vw, 1.625rem);
 		font-weight: 600;
-		@apply mb-4;
+		@apply mt-12 mb-4;
 	}
 
 	:where(h2) {
 		font-size: clamp(1rem, 0.818rem + 0.91vw, 1.5rem);
 		font-weight: 600;
-		@apply mb-2;
+		@apply mt-10 mb-2;
 	}
 
 	:where(h3) {
 		font-size: clamp(0.9375rem, 0.7555rem + 0.91vw, 1.4375rem);
 		font-weight: 600;
-		@apply mb-2;
+		@apply mt-8 mb-2;
 	}
 
 	:where(h4) {
 		font-size: clamp(0.875rem, 0.83rem + 0.23vw, 1rem);
 		font-weight: 500;
-		@apply mb-1;
+		@apply mt-6 mb-1;
 	}
 
 	:where(h5) {
 		font-size: clamp(0.75rem, 0.705rem + 0.23vw, 0.875rem);
 		font-weight: 500;
+		@apply mt-6;
 	}
 
 	:where(blockquote) {
@@ -174,7 +176,7 @@
 	}
 
 	:where(a) {
-		@apply underline underline-offset-3 decoration-green-8 hover:text-hover;
+		@apply mx-1 underline underline-offset-3 decoration-green-8 hover:text-hover;
 	}
 
 	:where(figure) {
@@ -183,5 +185,10 @@
 
 	:where(section[data-footnotes="true"]) {
 		@apply mt-10 border-t border-gray-7 pt-4;
+	}
+
+	/* 先頭要素の margin が article の gap に足されないように */
+	& > :first-child {
+		margin-top: 0;
 	}
 }

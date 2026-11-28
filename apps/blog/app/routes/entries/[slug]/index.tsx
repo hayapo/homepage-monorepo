@@ -17,35 +17,78 @@ export default createRoute(
 		if (!entry) return c.notFound();
 
 		return c.render(
-			<div className="relative grid w-full grid-cols-1 gap-4 md:grid-cols-12 md:gap-0">
-				<div className="ml-8 hidden md:block md:col-span-3 md:col-start-1 md:top-(--header-height) md:sticky md:self-start">
+			<div className="page-grid pt-4">
+				<div className="hidden md:block md:col-[side] md:row-start-1 md:self-start md:sticky md:top-[calc(var(--header-height)+1rem)]">
 					<ContentTree headings={entry.headings} />
 				</div>
-				<div className="flex flex-col gap-4 w-full mx-auto md:max-w-2xl md:mx-0 md:col-start-5 md:col-end-13">
-					<a
-						href={blogUrl("/")}
-						className="mb-2 w-fit text-sm text-secondary hover:text-hover"
-					>
-						‹ 記事一覧へ
-					</a>
-					<article className="article min-w-0 pb-8">
-						<div className="flex flex-wrap items-baseline gap-2 text-secondary font-mono">
-							<time className="italic text-[1.1em]">
-								{entry.frontmatter.publishedAt}
-							</time>
-							{entry.frontmatter.updatedAt && (
-								<time
-									className="text-sm"
-									dateTime={entry.frontmatter.updatedAt}
-								>
-									updated: {entry.frontmatter.updatedAt}
-								</time>
-							)}
+				<article
+					className="col-[content] row-start-1 flex min-w-0 flex-col gap-6 pb-8"
+					itemscope
+					itemtype="https://schema.org/BlogPosting"
+				>
+					<header className="flex flex-col gap-4">
+						<a
+							href={blogUrl(`/categories/${entry.frontmatter.category}/`)}
+							rel="tag"
+							style={{
+								viewTransitionName: `category-${entry.frontmatter.category}`,
+								viewTransitionClass: "entry-meta",
+							}}
+							className="w-fit px-2 py-0.5 text-sm bg-green-4 text-green-12 hover:bg-green-5"
+						>
+							category: {entry.frontmatter.category}
+						</a>
+						<h1
+							className="w-fit wrap-anywhere text-[clamp(1.125rem,0.943rem+0.91vw,1.625rem)] font-semibold"
+							itemprop="headline"
+							style={{
+								viewTransitionName: `entry-title-${entry.id}`,
+								viewTransitionClass: "entry-meta",
+							}}
+						>
+							{entry.frontmatter.title}
+						</h1>
+						{entry.frontmatter.description && (
+							<p itemprop="description" className="text-secondary">
+								{entry.frontmatter.description}
+							</p>
+						)}
+						<div
+							id="entry-meta"
+							className="flex flex-col items-start gap-2 font-mono text-secondary"
+						>
+							<div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+								<span>
+									published:{" "}
+									<time
+										className="italic"
+										itemprop="datePublished"
+										style={{
+											viewTransitionName: `entry-date-${entry.id}`,
+											viewTransitionClass: "entry-meta",
+										}}
+										dateTime={entry.frontmatter.publishedAt}
+									>
+										{entry.frontmatter.publishedAt}
+									</time>
+								</span>
+								{entry.frontmatter.updatedAt && (
+									<span className="text-sm">
+										updated:{" "}
+										<time
+											className="italic"
+											itemprop="dateModified"
+											dateTime={entry.frontmatter.updatedAt}
+										>
+											{entry.frontmatter.updatedAt}
+										</time>
+									</span>
+								)}
+							</div>
 						</div>
-						<h1>{entry.frontmatter.title}</h1>
-						{entry.Component({})}
-					</article>
-				</div>
+					</header>
+					<div className="article">{entry.Component({})}</div>
+				</article>
 			</div>,
 		);
 	},

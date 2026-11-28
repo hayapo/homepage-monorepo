@@ -43,8 +43,10 @@ const rehypeArticleLinks = () => (tree: RehypeNode) => {
 		if (
 			node.type === "element" &&
 			node.tagName === "a" &&
-			!(typeof node.properties?.href === "string" &&
-				node.properties.href.startsWith("#"))
+			!(
+				typeof node.properties?.href === "string" &&
+				node.properties.href.startsWith("#")
+			)
 		) {
 			node.properties = {
 				...node.properties,
@@ -60,8 +62,7 @@ const rehypeArticleLinks = () => (tree: RehypeNode) => {
 			const attributes = node.attributes ?? [];
 			const href = attributes.find(
 				(attribute) =>
-					attribute.type === "mdxJsxAttribute" &&
-					attribute.name === "href",
+					attribute.type === "mdxJsxAttribute" && attribute.name === "href",
 			);
 			if (typeof href?.value === "string" && href.value.startsWith("#")) {
 				node.children?.forEach(addTargetToLinks);
@@ -73,8 +74,7 @@ const rehypeArticleLinks = () => (tree: RehypeNode) => {
 			] as const) {
 				const existing = attributes.find(
 					(attribute) =>
-						attribute.type === "mdxJsxAttribute" &&
-						attribute.name === name,
+						attribute.type === "mdxJsxAttribute" && attribute.name === name,
 				);
 				if (existing) existing.value = value;
 				else attributes.push({ type: "mdxJsxAttribute", name, value });

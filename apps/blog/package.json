@@ -4,7 +4,7 @@
 	"scripts": {
 		"dev": "vite",
 		"build": "vite build --mode client && vite build",
-		"preview": "vite preview",
+		"preview": "wrangler dev",
 		"deploy": "pnpm run build && wrangler deploy",
 		"lint": "biome lint .",
 		"biome:check": "biome check .",

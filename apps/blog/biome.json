@@ -1,6 +1,5 @@
 {
 	"$schema": "https://biomejs.dev/schemas/2.6.7/schema.json",
-	"root": false,
 	"extends": ["../../packages/biome-config/biome.json"],
 	"overrides": [
 		{

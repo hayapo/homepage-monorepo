@@ -1,6 +1,7 @@
 import type { Env } from "hono";
 import { ssgParams } from "hono/ssg";
 import { createRoute } from "honox/factory";
+import { CategoryNav } from "../../../components/CategoryNav/CategoryNav";
 import { EntryList } from "../../../components/EntryList/EntryList";
 import { Pagination } from "../../../components/Pagination/Pagination";
 import { getAllEntries, getEntries, getMaxPageNum } from "../../../lib/entries";
@@ -37,8 +38,9 @@ export default createRoute(param, (c) => {
 	const { entries, hasPrevious, hasNext } = getEntries(pageNum);
 
 	return c.render(
-		<div className="grid w-full grid-cols-1 gap-4 md:grid-cols-12 md:gap-0">
-			<div className="flex flex-col gap-4 max-w-2xl md:col-start-5 md:col-end-13">
+		<div className="page-grid gap-y-4 pt-4 md:gap-y-0">
+			<CategoryNav />
+			<div className="col-[content] flex flex-col gap-4 md:row-start-1">
 				<EntryList entries={entries} />
 				<Pagination
 					currentPage={pageNum}

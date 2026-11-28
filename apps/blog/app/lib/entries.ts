@@ -4,7 +4,7 @@ import type { TocItem } from "rehype-mdx-toc";
 import type { Category } from "../type/category";
 import { nestHeadings } from "./nestHeadings";
 
-export const ENTRIES_PER_PAGE = 1;
+export const ENTRIES_PER_PAGE = 15;
 
 const sortByPublishedAtDesc = ():
 	| ((a: [path: string, mdx: MDX], b: [path: string, mdx: MDX]) => number)
@@ -59,8 +59,10 @@ export type PaginationEntries = {
 	next: Entry | null;
 };
 
-export function getAllEntries(): Entry[] {
-	return allEntries;
+export function getAllEntries(category?: Category): Entry[] {
+	return category
+		? allEntries.filter((entry) => entry.frontmatter.category === category)
+		: allEntries;
 }
 
 const allEntries = _getAllEntries();
@@ -88,10 +90,10 @@ export function getMaxPageNum(entries: Entry[]): number {
 	return Math.ceil(entries.length / ENTRIES_PER_PAGE);
 }
 
-export function getEntries(page: number): Entries {
+export function getEntries(page: number, category?: Category): Entries {
 	const start = ENTRIES_PER_PAGE * (page - 1);
 	const end = ENTRIES_PER_PAGE * page;
-	const entries = getAllEntries();
+	const entries = getAllEntries(category);
 	const hasPrevious = page > 1;
 	const hasNext = end < entries.length;
 	return {
@@ -116,26 +118,6 @@ export function getPrevAndNextEntries(slug: string): PaginationEntries {
 export function getEntryByEntryName(slug: string) {
 	const entries = getAllEntries();
 	return entries.find((entry) => entry.id === slug);
-}
-
-export function getEntriesByCategory(page: number, category?: string) {
-	const start = ENTRIES_PER_PAGE * (page - 1);
-	const end = ENTRIES_PER_PAGE * page;
-	const _entries = getAllEntries();
-	const entries = category
-		? _entries.filter((entry) => {
-				return entry.frontmatter.category === category;
-			})
-		: _entries;
-
-	const hasPrevious = page > 1;
-	const hasNext = end < entries.length;
-
-	return {
-		entries: entries.slice(start, end),
-		hasPrevious,
-		hasNext,
-	};
 }
 
 function shouldPublish(path: string): boolean {
