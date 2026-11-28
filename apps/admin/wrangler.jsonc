@@ -1,6 +1,6 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "admin",
+	"name": "blog-admin",
 	"routes": [{ "pattern": "admin.hayapo.dev", "custom_domain": true }],
 	"workers_dev": false,
 	"preview_urls": false,

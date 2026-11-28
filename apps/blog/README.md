@@ -79,13 +79,13 @@ pnpm --filter blog run deploy
 
 ## Workers Builds
 
-Worker（`homepage`・`blog`・`admin`）ごとに、ダッシュボードの Settings → Build で次のように設定します。Root directory はリポジトリのルートです（pnpm のワークスペースと `packages/*` を解決するため）。
+Worker（`homepage`・`blog`・`blog-admin`）ごとに、ダッシュボードの Settings → Build で次のように設定します。Root directory はリポジトリのルートです（pnpm のワークスペースと `packages/*` を解決するため）。
 
 | Worker     | Build command                              | Deploy command                                                                       | Build watch paths                                        |
 | ---------- | ------------------------------------------ | ------------------------------------------------------------------------------------ | -------------------------------------------------------- |
 | `homepage` | `pnpm turbo run build --filter=homepage`   | `cd apps/homepage && npx wrangler deploy`                                            | `apps/homepage/**`, `packages/**`, `pnpm-lock.yaml`      |
 | `blog`     | `pnpm turbo run build --filter=blog`       | `cd apps/blog && npx wrangler deploy`                                                | `apps/blog/**`, `packages/**`, `pnpm-lock.yaml`          |
-| `admin`    | `pnpm turbo run build --filter=admin`      | `cd apps/admin && npx wrangler d1 migrations apply DB --remote && npx wrangler deploy` | `apps/admin/**`, `packages/**`, `pnpm-lock.yaml`         |
+| `blog-admin` | `pnpm turbo run build --filter=admin`      | `cd apps/admin && npx wrangler d1 migrations apply DB --remote && npx wrangler deploy` | `apps/admin/**`, `packages/**`, `pnpm-lock.yaml`         |
 
 - **homepage と blog は、接続した時点で本番が切り替わります。** 接続すると最初のデプロイが走り、`hayapo.dev/*` と `hayapo.dev/blog*` の route が有効になるためです。旧構成（Pages とリバースプロキシ）から移すときは、次の順に続けて行います。
   1. 旧 Pages の最新デプロイの URL を控える（戻すときに使う）。
