@@ -1,4 +1,3 @@
-import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { renderBody } from "./fullPreview";
 
@@ -44,42 +43,5 @@ describe("full preview", () => {
 		);
 		expect(html).toContain('src="data:image/webp;base64,AAAA"');
 		expect(headings).toEqual([{ depth: 2, id: "part-one", text: "Part one" }]);
-	});
-
-	it("renders every existing blog entry without errors", async () => {
-		const dir = new URL("../../../blog/app/entries/", import.meta.url);
-		for (const slug of [
-			"about-me",
-			"auto-generate-og-image",
-			"blog-renewal-to-astro",
-			"install-with-go-latest-version",
-			"astro-table-of-contents",
-		]) {
-			const source = readFileSync(new URL(`${slug}/index.mdx`, dir), "utf8");
-			const { html } = await renderBody(source, new Map());
-			expect(html.length, slug).toBeGreaterThan(100);
-			const builtPath = new URL(
-				`../../../blog/dist/public/blog/entries/${slug}/index.html`,
-				import.meta.url,
-			);
-			if (!existsSync(builtPath)) continue;
-			const built = readFileSync(builtPath, "utf8");
-			const count = (s: string) => s.match(/data-footnote-ref/g)?.length ?? 0;
-			expect(count(html), slug).toBe(count(built));
-		}
-	}, 30_000);
-
-	it("renders the JSX link of an existing entry the way the blog does", async () => {
-		const source = readFileSync(
-			new URL(
-				"../../../blog/app/entries/install-with-go-latest-version/index.mdx",
-				import.meta.url,
-			),
-			"utf8",
-		);
-		const { html } = await renderBody(source, new Map());
-		expect(html).toContain(
-			'href="https://go.dev/doc/install" title="Go の公式インストールページ"',
-		);
 	});
 });

@@ -176,6 +176,7 @@ export default defineConfig(({ mode }) => {
 			mdx({ jsxImportSource: "hono/jsx", remarkPlugins, rehypePlugins }),
 			tailwindcss(),
 			viteStaticCopy({
+				silent: true,
 				targets: [
 					{
 						src: [

@@ -48,11 +48,10 @@ pnpm --filter blog exec wrangler dev
 | `hayapo.dev/*`      | Worker Route                      | homepage Workerへ配信                       |
 | `hayapo.dev/blog*`  | Worker Route（より具体的なので優先） | blog Workerへ配信                           |
 | `hayapo.dev/blog`   | Redirect Rules（Single Redirect） | `https://hayapo.dev/blog/`へ308リダイレクト |
-| `blog.hayapo.dev/*` | Redirect Rules（Single Redirect） | `https://hayapo.dev/blog/<パス>`へ301リダイレクト |
 
 Worker Routeは各アプリの `wrangler.jsonc` に宣言してあり、デプロイ時にCloudflareへ反映されます。アプリ内でWorker間の振り分けは行いません。`workers_dev` と `preview_urls` は無効にしてあり、公開の入口は `hayapo.dev` だけです。Routeを使うため、`hayapo.dev` にはプロキシ有効のDNSレコード（例：`AAAA 100::`）が必要です。
 
-旧Astro版の記事URL `/blog/<slug>` は、Worker（`app/server.ts`）が `/blog/entries/<slug>/` へ301リダイレクトします。存在しないslugは404です。
+旧ブログ（`blog.hayapo.dev` と、旧 Astro 版の `/blog/<slug>`）からの転送はしません。旧 URL は 404 になります。
 
 Redirect RuleはCloudflareダッシュボードで `hayapo.dev` のルール作成画面から設定します。
 
@@ -91,9 +90,9 @@ Worker（`homepage`・`blog`・`blog-admin`）ごとに、ダッシュボード�
   1. 旧 Pages の最新デプロイの URL を控える（戻すときに使う）。
   2. Worker `hayapo-dev-reverse-proxy` の route を削除する。
   3. Pages から `hayapo.dev` と `blog.hayapo.dev` のカスタムドメインを外す。
-  4. DNS で `hayapo.dev` と `blog.hayapo.dev` を `AAAA 100::`（プロキシ有効）にし、上の表の Redirect Rule を作る。
+  4. DNS で `hayapo.dev` を `AAAA 100::`（プロキシ有効）にし、上の表の Redirect Rule（`/blog` → `/blog/`）を作る。`blog.hayapo.dev` の DNS レコードは削除する。
   5. homepage と blog の Workers Builds を接続する。
-  6. `curl -I` で `/`、`/blog/`、`/blog/entries/<slug>/`、旧 URL の `/blog/<slug>`（301）、`blog.hayapo.dev/...`（301）を確かめる。おかしければ 2〜4 を逆の順に戻す。
+  6. `curl -I` で `/`、`/blog`（308）、`/blog/` を確かめる。おかしければ 2〜4 を逆の順に戻す。
 - admin は `admin.hayapo.dev` の新しいサブドメインなので、いつ接続しても既存のサイトには影響しません。
 - Production branch は `main`、Non-production branch のビルドはオフにします。
 - Worker 名は各 `wrangler.jsonc` の `name` と一致させます。
