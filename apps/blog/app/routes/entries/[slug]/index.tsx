@@ -33,7 +33,6 @@ export default createRoute(
 			{
 				title: entry.frontmatter.title,
 				description: entry.frontmatter.description,
-				// shortcut: og.png は管理画面が公開時に置く。管理画面を通さない記事では 404 になるので、そうなったらビルドで共通画像を補う
 				image: blogUrl(`/entries/${entry.id}/og.png`),
 			},
 		);

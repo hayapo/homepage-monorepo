@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { wrapTitle } from "./ogImage";
 
-// 等幅を想定し、1 文字を幅 1 として測る
 const measure = (text: string) => [...text].length;
 
 describe("wrapTitle", () => {

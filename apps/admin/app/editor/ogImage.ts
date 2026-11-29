@@ -1,4 +1,3 @@
-// 記事の OG 画像（1200×630）を Canvas で描く。色は @repo/ui のライトテーマの値
 const WIDTH = 1200;
 const HEIGHT = 630;
 const PADDING = 64;
@@ -7,7 +6,6 @@ const TITLE_SIZE = 64;
 const TITLE_LINE = 92;
 const MAX_LINES = 3;
 
-/** 英数字の並びは切らず、和文は 1 文字ずつ折り返せるように分ける */
 const tokens = (text: string) =>
 	text.match(/[A-Za-z0-9_.,:;!?'"()[\]/-]+|\s+|./gsu) ?? [];
 
@@ -41,7 +39,6 @@ const loadImage = (src: string) =>
 	});
 
 export async function ogImage(title: string): Promise<Blob> {
-	// フォントが読み込めなくても monospace で描けるので、失敗は無視する
 	await document.fonts
 		.load(`700 ${TITLE_SIZE}px "M PLUS 1 Code"`, `${title}hayapo.dev/blog`)
 		.catch(() => {});
@@ -78,7 +75,6 @@ export async function ogImage(title: string): Promise<Blob> {
 		WIDTH - PADDING * 2,
 		(text) => ctx.measureText(text).width,
 	);
-	// 題名はプロフィール画像の下の残りの高さで、上下の中央にそろえる
 	const top = PADDING + size;
 	const start =
 		top +

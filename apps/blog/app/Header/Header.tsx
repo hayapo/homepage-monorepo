@@ -1,7 +1,6 @@
 import { useRequestContext } from "hono/jsx-renderer";
 import { blogUrl, homeUrl } from "../lib/url";
 
-/** 補完ウィンドウに出す移動先 */
 const pages = [
 	{ name: "~/", description: "home", url: homeUrl },
 	{ name: "~/blog/", description: "blog", url: blogUrl("/") },
@@ -46,7 +45,6 @@ const CdPrompt = () => (
 export const Header = () => {
 	const titleClass =
 		"text-(length:--header-font-size) font-(--header-font-weight) font-mono";
-	// hayapo.dev の部分だけをホームページへのリンクにし、ホバーでその部分をハイライトする
 	const homeLink = (
 		<a
 			href={homeUrl}

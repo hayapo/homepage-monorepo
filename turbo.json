@@ -7,7 +7,7 @@
       "outputs": ["dist/**"]
     },
     "preview": {
-      "dependsOn": ["^build"], // ^ で依存パッケージのbuildも実行
+      "dependsOn": ["^build"],
       "cache": false,
       "persistent": true
     },

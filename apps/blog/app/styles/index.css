@@ -24,7 +24,6 @@
 	animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* 枠の縦横比が変わっても文字を引き伸ばさず、左上を基準に縮尺だけ変える */
 ::view-transition-old(*.entry-meta),
 ::view-transition-new(*.entry-meta) {
 	width: 100%;

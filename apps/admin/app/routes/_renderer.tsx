@@ -12,7 +12,6 @@ export default jsxRenderer(({ children, title }) => (
 			<title>{title ? `${title} | admin` : "admin | hayapo.dev"}</title>
 			<link rel="icon" type="image/webp" href="/favicon.webp" />
 			<script dangerouslySetInnerHTML={{ __html: initTheme }} />
-			{/* 公開時に描く OG 画像の、和文も等幅のフォント */}
 			<link
 				rel="stylesheet"
 				href="https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@700&display=swap"

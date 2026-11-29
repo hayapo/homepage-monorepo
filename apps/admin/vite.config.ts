@@ -5,7 +5,6 @@ import honox from "honox/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-	// スマホから Cloudflare Tunnel 越しに開くときのホスト名（ルートの cloudflared.yml）
 	server: {
 		port: 5175,
 		strictPort: true,

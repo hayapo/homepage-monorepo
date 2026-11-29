@@ -195,7 +195,6 @@
 		@apply mt-10 border-t border-gray-7 pt-4;
 	}
 
-	/* 先頭要素の margin が article の gap に足されないように */
 	& > :first-child {
 		margin-top: 0;
 	}

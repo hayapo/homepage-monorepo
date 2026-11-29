@@ -34,7 +34,6 @@ import { isImageName, isSlug, referencedImages } from "./validate";
 
 export class InputError extends Error {}
 
-/** 記事の OG 画像のファイル名。ブログは entries/<slug>/og.png を og:image にする */
 export const OG_IMAGE = "og.png";
 
 export async function publishDraft(
@@ -93,7 +92,6 @@ export async function publishDraft(
 		),
 	];
 	const names = new Set(referencedImages(source));
-	// 管理画面が公開時に描いた OG 画像は、本文から参照しなくてもコミットに含める
 	if (uploaded.has(OG_IMAGE)) names.add(OG_IMAGE);
 	for (const name of names) {
 		if (!uploaded.has(name)) {

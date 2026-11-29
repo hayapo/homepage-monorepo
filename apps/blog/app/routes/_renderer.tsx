@@ -24,7 +24,6 @@ export default jsxRenderer(({ children, title, description, image }, c) => {
 				<meta property="og:url" content={absoluteUrl(c.req.path)} />
 				<meta property="og:type" content={title ? "article" : "website"} />
 				<meta property="og:site_name" content={SITE_NAME} />
-				{/* 記事は管理画面で作った og.png を大きく、ほかのページはホームページのプロフィール画像を小さく出す */}
 				<meta
 					property="og:image"
 					content={
@@ -38,9 +37,7 @@ export default jsxRenderer(({ children, title, description, image }, c) => {
 					content={image ? "summary_large_image" : "summary"}
 				/>
 				<link rel="icon" type="image/webp" href={blogUrl("/favicon.webp")} />
-				{/* 遷移アニメーションの対象（タイトルと公開日）が解析されるまで描画を待つ */}
 				{c.req.path.startsWith(blogUrl("/entries/")) &&
-					// hono/jsx の <link> は blocking 属性を取り除くので、生の HTML で出す
 					raw('<link rel="expect" href="#entry-meta" blocking="render">')}
 				<script
 					src={blogUrl(

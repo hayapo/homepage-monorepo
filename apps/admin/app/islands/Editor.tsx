@@ -121,7 +121,6 @@ export default function Editor(props: EditorProps) {
 		try {
 			const s = session.current;
 			const converted = await toWebp(file);
-			// og.png は公開時に描く OG 画像の名前なので、記事の画像には使わない
 			const taken = new Set([
 				"og.png",
 				...s.tempUrls.keys(),
@@ -447,7 +446,6 @@ export default function Editor(props: EditorProps) {
 					</button>
 				</span>
 			</div>
-			{/* スマホでも書式を入れやすいように。押してもエディタのフォーカスとキーボードを保つ */}
 			{!preview && (
 				<div
 					class="flex gap-2 overflow-x-auto pb-1"

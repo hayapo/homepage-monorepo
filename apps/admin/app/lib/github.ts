@@ -30,7 +30,6 @@ async function call<T>(
 	path: string,
 	init: RequestInit = {},
 ): Promise<T> {
-	// 開発サーバーでは .dev.vars がなくても公開リポジトリを読めるよう、認証なしで送る。本番ではトークンなしで送らない
 	if (!gh.token && !import.meta.env.DEV)
 		throw new Error("GitHub のトークンがありません");
 	const response = await fetch(`${API}${path}`, {

@@ -13,7 +13,6 @@ export const MASTODON_ID = "hayapo";
 export const BLUESKY_ID = "hayapo.dev";
 export const ZENN_ID = "hayapo_2501";
 
-// 開発中は homepage の開発サーバーが /blog を中継するので、相対パスにする（Tunnel 越しでも開ける）
 export const blogURL = import.meta.env.DEV
 	? "/blog/"
 	: "https://hayapo.dev/blog";
@@ -23,7 +22,6 @@ type Social = {
 	id: string;
 	url: string;
 	icon: SimpleIcon;
-	/** ブランドカラーが黒のものは、ダークモードで見えるよう文字色を使う */
 	monochrome?: boolean;
 };
 
@@ -62,5 +60,4 @@ export const socials: Social[] = [
 	},
 ];
 
-/** hayapo.dev 配下のページ。ヘッダーの補完ウィンドウに候補として出す */
 export const pages = [{ name: "blog", description: "blog", url: blogURL }];

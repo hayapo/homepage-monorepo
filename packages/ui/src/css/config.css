@@ -5,7 +5,6 @@
 	--header-font-weight: 800;
 }
 
-/* header・各ページ・footer 共通の列。本文は content、目次やカテゴリーは side に置く */
 @utility page-grid {
 	--side-width: 14rem;
 	--side-gap: 3rem;
@@ -22,7 +21,6 @@
 		--side-width: 18rem;
 		--side-gap: 4rem;
 	}
-	/* 左右対称にするには side と gap が両側に要るので、収まる 2xl から */
 	@variant 2xl {
 		grid-template-columns:
 			[full-start] minmax(1rem, 1fr) [side-start] var(--side-width) [side-end] var(

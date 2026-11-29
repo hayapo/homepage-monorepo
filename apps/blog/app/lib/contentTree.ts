@@ -27,7 +27,6 @@ export function initContentTree() {
 			)
 				return;
 			event.preventDefault();
-			// 見出しジャンプを履歴に積まず、戻るで前のページへ戻す
 			location.replace(link.href);
 		});
 	}

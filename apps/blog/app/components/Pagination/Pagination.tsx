@@ -4,12 +4,10 @@ type Props = {
 	currentPage: number;
 	hasPrevious: boolean;
 	hasNext: boolean;
-	/** 一覧の1ページ目のパス。2ページ目以降は `${basePath}page/N/` になる */
 	basePath?: string;
 };
 
 // TODO: 今は前後のページを表示するだけだが、ページが増えたときに最初のページと最後のページに楽に移動できるようにしたい
-// 1 ... (currentPage -1 ) (currentPage) (currentPage + 1) ... N みたいな
 export function Pagination({ basePath = "/", ...props }: Props) {
 	if (props.currentPage === 1 && !props.hasNext) return null;
 	return (

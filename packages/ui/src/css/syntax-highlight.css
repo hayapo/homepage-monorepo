@@ -67,7 +67,6 @@ figure[data-rehype-pretty-code-figure]:has(> [data-rehype-pretty-code-title])
 }
 
 figcaption[data-rehype-pretty-code-title] {
-	/* @apply bg-gray-300 dark:bg-gray-700 text-sm py-2 px-4 rounded-t-lg dark:text-gray-12; */
 	background-color: var(--color-gray-7);
 	color: var(--color-gray-12);
 	font-size: 0.875rem;
@@ -83,7 +82,6 @@ figcaption[data-rehype-pretty-code-title] {
 td > code,
 p > code,
 li > code {
-	/* @apply bg-gray-4 mx-1 p-1 rounded-sm; */
 	background-color: var(--color-gray-5);
 	margin-left: 0.25rem;
 	margin-right: 0.25rem;

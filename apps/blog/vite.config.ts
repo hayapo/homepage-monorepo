@@ -57,7 +57,6 @@ const devImageProxy = (base: string): Plugin => ({
 	},
 });
 
-// Package the server build after SSG and the earlier client build have finished.
 function prepareAssets(): Plugin {
 	let config: ResolvedConfig;
 	return {
@@ -74,7 +73,6 @@ function prepareAssets(): Plugin {
 			const destination = path.join(publicDir, base);
 			await mkdir(destination, { recursive: true });
 
-			// SSG HTML already includes the base path; client assets are relative to Vite's base.
 			async function copyHtml(directory: string): Promise<void> {
 				for (const entry of await readdir(directory, { withFileTypes: true })) {
 					if (entry.name === "public" || entry.name.startsWith(".")) continue;
@@ -126,7 +124,6 @@ export default defineConfig(({ mode }) => {
 	const basePath = base.replace(/\/$/, "");
 	return {
 		base,
-		// homepage の開発サーバーが /blog を中継するので、Tunnel のホスト名がそのまま届く
 		server: { port: 5174, strictPort: true, allowedHosts: ["dev.hayapo.dev"] },
 		root,
 		build: {
@@ -153,7 +150,6 @@ export default defineConfig(({ mode }) => {
 			honox({
 				devServer: {
 					adapter,
-					// Keep Vite's base without stripping it before Hono receives the request.
 					base: undefined,
 					exclude: [
 						...devServerDefaultOptions.exclude,

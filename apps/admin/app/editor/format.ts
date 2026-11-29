@@ -1,6 +1,5 @@
 import { EditorSelection, type EditorState } from "@codemirror/state";
 
-/** 各選択範囲を before と after で囲む。範囲が空なら記号だけを入れ、カーソルを間に置く */
 export const wrapSelection = (
 	state: EditorState,
 	before: string,
@@ -17,7 +16,6 @@ export const wrapSelection = (
 		),
 	}));
 
-/** 選択範囲にかかる各行の頭に prefix を足す。関数なら行の順番（0 から）から作る */
 export function prefixLines(
 	state: EditorState,
 	prefix: string | ((i: number) => string),
@@ -36,7 +34,6 @@ export function prefixLines(
 	};
 }
 
-/** カーソルの位置に、まだ使っていない番号の脚注を入れ、末尾に定義を足してそこへカーソルを移す */
 export function insertFootnote(state: EditorState) {
 	const used = new Set(
 		[...state.doc.toString().matchAll(/\[\^([^\]\s[]+)\]/g)].map((m) => m[1]),

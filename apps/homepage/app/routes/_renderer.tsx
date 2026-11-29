@@ -2,7 +2,6 @@ import { jsxRenderer } from "hono/jsx-renderer";
 import { Link, Script } from "honox/server";
 import { Header } from "../components/Header";
 
-// ブログの initTheme.ts と同じ処理。描画前に dark クラスを付けてちらつきを防ぐ
 const initTheme = `const m=matchMedia("(prefers-color-scheme: dark)");const a=()=>document.documentElement.classList.toggle("dark",m.matches);a();m.addEventListener("change",a);`;
 
 const description = "hayapo のホームページ";
