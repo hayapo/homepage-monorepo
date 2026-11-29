@@ -55,6 +55,8 @@ pnpm --filter admin dev      # http://localhost:5175/ （Access の検証は開�
 pnpm --filter admin test     # vitest
 ```
 
+開発サーバーでは `GITHUB_READ_TOKEN` がなくても、認証なしで GitHub を読んで一覧を出します（GitHub の制限は1時間60回）。制限をゆるめたいときは、`apps/admin/.dev.vars` に `GITHUB_READ_TOKEN=<読み取り用トークン>` を書きます。本番ではトークンがないと GitHub に送りません。
+
 本番の Worker バンドルにエディタ（CodeMirror と Shiki）が入っていないことは、ビルド後に `grep -c "EditorView\|createHighlighter" apps/admin/dist/index.js` が 0 になることで確かめます。`app/islands/Editor.tsx` の `import()` は `SERVER ? … : import(…)` の形のまま置いてください。関数に包むと、バンドラがサーバー側に取り込みます。
 
 D1 と R2 を使う画面を手元で確かめるときは、`pnpm --filter admin build` のあと `wrangler dev` を使います（D1 と R2 はローカルのエミュレーション）。Access の検証は本番ビルドでは省略されないので、`wrangler dev` では `cf-access-jwt-assertion` が必要です。
