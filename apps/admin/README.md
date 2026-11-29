@@ -11,7 +11,7 @@
 
 - 一時保存はその端末のブラウザだけに残ります（本文と undo は localStorage、画像は IndexedDB）。下書き保存でサーバーに送ります。
 - 公開・更新・非公開化は、そのたびに GitHub App の OAuth をポップアップで通します。取得したトークンは暗号化して2分間だけ cookie に置き、1回使ったらすぐ失効させます。長期間有効な書き込み用トークンは置きません。
-- 公開すると `entries/<slug>/` に1コミットで入り、Workers Builds が blog を再デプロイします。`publishedAt`・`updatedAt` はサーバーが入れます。
+- 公開すると `entries/<slug>/` に1コミットで入り、CI が通ったあとに blog が再デプロイされます。`publishedAt`・`updatedAt` はサーバーが入れます。
 - エディタは CodeMirror 6 で、カーソルのない行は記号を隠して記事と同じ文字組みで表示します。「本番プレビュー」は、記事の JS を実行せずに MDX を HTML に変換し、スクリプトを許可しない iframe に表示します。
 
 ## 初回の設定（ダッシュボードで行う）
@@ -43,7 +43,7 @@
    - Access → Applications で `admin.hayapo.dev` 全体を対象に Self-hosted アプリケーションを作る。Policy は Include に自分のメールアドレス、Require に Login Method = GitHub。Session Duration は 24h。
    - アプリケーションの AUD タグとチームのドメインを、`wrangler.jsonc` の `ACCESS_AUD`・`ACCESS_TEAM_DOMAIN`（例: `<team>.cloudflareaccess.com`）に書く。許可するメールアドレスは公開リポジトリに載せないため、`wrangler.jsonc` には書かず、上の `ACCESS_ALLOWED_EMAIL` の secret で入れる。値は、Access が受け取る GitHub のプライマリのメールアドレスと同じにする。
    - どれかが空だと、Worker はすべてのリクエストに 404 を返します（fail closed）。
-6. **Workers Builds** を接続する（設定は `apps/blog/README.md` の「Workers Builds」）。デプロイのたびに D1 の migration を先に流します。
+6. **デプロイ**は GitHub Actions が行う（設定は `apps/blog/README.md` の「デプロイ（GitHub Actions）」）。デプロイのたびに D1 の migration を先に流します。
    - push してもビルドが始まらないときは、GitHub の https://github.com/settings/installations で、Cloudflare Workers and Pages の App が `homepage-monorepo` にアクセスできるかを確かめる（Only select repositories の場合は、このリポジトリを選ぶ）。
    - Worker の名前は `wrangler.jsonc` の `name`（`blog-admin`）と同じにする。
 

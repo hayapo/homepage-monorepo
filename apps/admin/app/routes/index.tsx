@@ -26,7 +26,7 @@ export default createRoute(async (c) => {
 			{done && (
 				<p class="border border-green-7 bg-green-3 px-2 py-1 text-sm">
 					{tab === "published"
-						? "コミットしました。Workers Builds のデプロイが終わると公開ページに反映されます。"
+						? "コミットしました。CI のデプロイが終わると公開ページに反映されます。"
 						: "非公開に戻しました。記事は下書きに移っています。"}
 				</p>
 			)}

@@ -2,15 +2,17 @@ name: CI
 
 on:
   pull_request:
-  push:
-    branches: [main]
+  # main への push では、deploy.yml がこの workflow を呼び、通ったあとにデプロイする
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # deploy.yml から呼ばれたときは github.workflow が呼び出し元の名前になり、PR の CI とは別のグループになる
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # main への新しい push が、途中のデプロイ（D1 の migration を含む）を止めないようにする
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   biome:
@@ -37,3 +39,4 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm test
+

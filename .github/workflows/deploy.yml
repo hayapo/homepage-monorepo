@@ -1,0 +1,70 @@
+name: Deploy
+
+# main への push で CI（ci.yml）を呼び、通ったあとに、変更のあったアプリだけを本番にデプロイする
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: homepage
+            dir: apps/homepage
+            paths: ^(apps/homepage/|packages/|pnpm-lock\.yaml$)
+            deploy: pnpm exec wrangler deploy
+          - name: blog
+            dir: apps/blog
+            paths: ^(apps/blog/|packages/|pnpm-lock\.yaml$)
+            deploy: pnpm exec wrangler deploy
+          - name: admin
+            dir: apps/admin
+            paths: ^(apps/admin/|packages/|pnpm-lock\.yaml$)
+            deploy: pnpm exec wrangler d1 migrations apply DB --remote && pnpm exec wrangler deploy
+    concurrency:
+      group: deploy-${{ matrix.name }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: changes
+        env:
+          BEFORE: ${{ github.event.before }}
+          PATHS: ${{ matrix.paths }}
+        run: |
+          # 前の commit が分からない（初回の push や force push）ときは、デプロイする
+          if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -Eq "$PATHS"; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.changes.outputs.changed == 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - if: steps.changes.outputs.changed == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - if: steps.changes.outputs.changed == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.changes.outputs.changed == 'true'
+        run: pnpm turbo run build --filter=${{ matrix.name }}
+      - if: steps.changes.outputs.changed == 'true'
+        working-directory: ${{ matrix.dir }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: ${{ matrix.deploy }}

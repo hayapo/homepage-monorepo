@@ -67,7 +67,7 @@ Redirect RuleはCloudflareダッシュボードで `hayapo.dev` のルール作�
 
 Cloudflareの設定はローカルには適用されません。開発中は homepage の開発サーバー（http://localhost:5173）が `/blog` をブログの開発サーバー（5174）へ中継するので、http://localhost:5173/blog/ で本番と同じパスで開けます。ブログのVite開発サーバーには、ローカルでの `/blog` → `/blog/` のリダイレクトを残しています。
 
-本番のデプロイは Cloudflare Workers Builds が `main` への push を受けて行います（設定は下記）。手元からのデプロイは非常時だけにします。
+本番のデプロイは、`main` への push で `.github/workflows/deploy.yml` が行います。この workflow は CI（`.github/workflows/ci.yml`）を呼び、biome と test が通ったあとにデプロイします（設定は下記）。手元からのデプロイは非常時だけにします。
 
 ```sh
 pnpm --filter homepage run deploy
@@ -76,25 +76,22 @@ pnpm --filter blog run deploy
 
 `apps/blog/config.ts` はCloudflareのRouteを自動変更しません。公開パスを変更する場合は `wrangler.jsonc` のRouteとCloudflareのRedirect Ruleも合わせて更新します。`/` に配置する場合は、ホームページとドメインを共有する現在の振り分けも見直してください。
 
-## Workers Builds
+## デプロイ（GitHub Actions）
 
-Worker（`homepage`・`blog`・`blog-admin`）ごとに、ダッシュボードの Settings → Build で次のように設定します。Root directory はリポジトリのルートです（pnpm のワークスペースと `packages/*` を解決するため）。
+`.github/workflows/deploy.yml` の `deploy` job が、アプリごとに次の表のとおりビルドしてデプロイします。前回の push から変わったファイルが watch paths に入るアプリだけをデプロイします。admin が記事をコミットしたときは blog だけがデプロイされます。
 
-| Worker     | Build command                              | Deploy command                                                                       | Build watch paths                                        |
-| ---------- | ------------------------------------------ | ------------------------------------------------------------------------------------ | -------------------------------------------------------- |
-| `homepage` | `pnpm turbo run build --filter=homepage`   | `cd apps/homepage && npx wrangler deploy`                                            | `apps/homepage/**`, `packages/**`, `pnpm-lock.yaml`      |
-| `blog`     | `pnpm turbo run build --filter=blog`       | `cd apps/blog && npx wrangler deploy`                                                | `apps/blog/**`, `packages/**`, `pnpm-lock.yaml`          |
-| `blog-admin` | `pnpm turbo run build --filter=admin`      | `cd apps/admin && npx wrangler d1 migrations apply DB --remote && npx wrangler deploy` | `apps/admin/**`, `packages/**`, `pnpm-lock.yaml`         |
+| Worker       | Build                                    | Deploy（各アプリのディレクトリで実行）                                  | Watch paths                                         |
+| ------------ | ---------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------- |
+| `homepage`   | `pnpm turbo run build --filter=homepage` | `pnpm exec wrangler deploy`                                             | `apps/homepage/**`, `packages/**`, `pnpm-lock.yaml` |
+| `blog`       | `pnpm turbo run build --filter=blog`     | `pnpm exec wrangler deploy`                                             | `apps/blog/**`, `packages/**`, `pnpm-lock.yaml`     |
+| `blog-admin` | `pnpm turbo run build --filter=admin`    | `pnpm exec wrangler d1 migrations apply DB --remote && pnpm exec wrangler deploy` | `apps/admin/**`, `packages/**`, `pnpm-lock.yaml`    |
 
-- **homepage と blog は、接続した時点で本番が切り替わります。** 接続すると最初のデプロイが走り、`hayapo.dev/*` と `hayapo.dev/blog*` の route が有効になるためです。旧構成（Pages とリバースプロキシ）から移すときは、次の順に続けて行います。
-  1. 旧 Pages の最新デプロイの URL を控える（戻すときに使う）。
-  2. Worker `hayapo-dev-reverse-proxy` の route を削除する。
-  3. Pages から `hayapo.dev` と `blog.hayapo.dev` のカスタムドメインを外す。
-  4. DNS で `hayapo.dev` を `AAAA 100::`（プロキシ有効）にし、上の表の Redirect Rule（`/blog` → `/blog/`）を作る。`blog.hayapo.dev` の DNS レコードは削除する。
-  5. homepage と blog の Workers Builds を接続する。
-  6. `curl -I` で `/`、`/blog`（308）、`/blog/` を確かめる。おかしければ 2〜4 を逆の順に戻す。
-- admin は `admin.hayapo.dev` の新しいサブドメインなので、いつ接続しても既存のサイトには影響しません。
-- Production branch は `main`、Non-production branch のビルドはオフにします。
-- Worker 名は各 `wrangler.jsonc` の `name` と一致させます。
-- admin が記事をコミットすると、watch paths により blog だけが再ビルドされます。
+初回の設定:
+
+1. Cloudflare で API トークンを作る。テンプレートは「Edit Cloudflare Workers」を使い、権限に D1 の Edit を足し、ゾーンは `hayapo.dev` に絞る。
+2. GitHub の Settings → Secrets and variables → Actions に、`CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` を入れる。
+3. この workflow を `main` に入れ、`deploy` job が成功するのを確かめてから、ダッシュボードで 3 つの Worker の Workers Builds の Git 連携を切る。先に連携を切ると、その間はデプロイされない。両方が動いても同じ内容が 2 回デプロイされるだけなので、先に workflow を入れる。
+
+- main への push が続いても、途中のデプロイは止めない（`concurrency` で同じアプリのデプロイを順に並べる）。
+- Worker 名は各 `wrangler.jsonc` の `name` で決まります。
 - ロールバックはダッシュボードの Deployments から前の版を選びます（`wrangler rollback` でも可）。

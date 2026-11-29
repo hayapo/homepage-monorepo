@@ -39,7 +39,7 @@ pnpm format  # Biome fix
 pnpm test    # テスト（admin）
 ```
 
-`main` への push と PR では、GitHub Actions（`.github/workflows/ci.yml`）が2つのジョブを並行して実行します。`biome` ジョブは `biome check` を行い、`test` ジョブは `pnpm build` のあとで `pnpm test` を行います。action は commit SHA で固定してあり、更新は `pinact run -u` で行います。デプロイは Cloudflare Workers Builds が行い、CI の結果は待ちません。
+PR と `main` への push では、GitHub Actions の CI（`.github/workflows/ci.yml`）が2つのジョブを並行して実行します。`biome` ジョブは `biome check` を行い、`test` ジョブは `pnpm build` のあとで `pnpm test` を行います。action は commit SHA で固定してあり、更新は `pinact run -u` で行います。`main` への push では、`.github/workflows/deploy.yml` が CI を呼び、2つのジョブが通ったあとに、変更のあったアプリだけを Cloudflare Workers にデプロイします（設定は [ブログの README](apps/blog/README.md) の「デプロイ（GitHub Actions）」）。
 
 特定のアプリのみ起動する場合:
 
