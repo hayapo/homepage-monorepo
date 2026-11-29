@@ -10,8 +10,13 @@ export default jsxRenderer(({ children, title }) => (
 			<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 			<meta name="robots" content="noindex, nofollow" />
 			<title>{title ? `${title} | admin` : "admin | hayapo.dev"}</title>
-			<link rel="icon" type="image/png" href="/favicon.png" />
+			<link rel="icon" type="image/webp" href="/favicon.webp" />
 			<script dangerouslySetInnerHTML={{ __html: initTheme }} />
+			{/* 公開時に描く OG 画像の、和文も等幅のフォント */}
+			<link
+				rel="stylesheet"
+				href="https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@700&display=swap"
+			/>
 			<Link href="/app/style.css" rel="stylesheet" />
 			<Script src="/app/client.ts" async />
 		</head>

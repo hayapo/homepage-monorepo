@@ -178,6 +178,24 @@ describe("publish and unpublish", () => {
 		expect(env.DRAFT_IMAGES.objects.size).toBe(0);
 	});
 
+	it("commits the OG image even though the body does not reference it", async () => {
+		const github = fakeGitHub({});
+		const draft = await createDraft(env, {
+			slug: "post",
+			source,
+			published_slug: null,
+			base_commit: null,
+		});
+		await putImage(env, draft.id, "a.webp", new Uint8Array([1]));
+		await putImage(env, draft.id, "og.png", new Uint8Array([3]));
+		await publishDraft(env, gh, draft.id, "2026-11-29");
+		expect(github.tree().tree.map((t) => t.path)).toEqual([
+			`${ENTRIES}/post/index.mdx`,
+			`${ENTRIES}/post/a.webp`,
+			`${ENTRIES}/post/og.png`,
+		]);
+	});
+
 	it("keeps the draft and its images when main moved during the commit", async () => {
 		fakeGitHub({ refStatus: 422 });
 		const draft = await createDraft(env, {

@@ -42,6 +42,20 @@ const autosaveKey = (draftId: string | null, publishedSlug: string | null) =>
 			? `autosave:entry:${publishedSlug}`
 			: "autosave:new";
 
+const FORMATS: (
+	| { text: string; label: string; prefix: string }
+	| { text: string; label: string; before: string; after: string }
+)[] = [
+	{ text: "#", label: "見出し", prefix: "## " },
+	{ text: "B", label: "太字", before: "**", after: "**" },
+	{ text: "I", label: "斜体", before: "*", after: "*" },
+	{ text: "[]()", label: "リンク", before: "[", after: "](url)" },
+	{ text: "-", label: "リスト", prefix: "- " },
+	{ text: ">", label: "引用", prefix: "> " },
+	{ text: "`", label: "コード", before: "`", after: "`" },
+	{ text: "```", label: "コードブロック", before: "```\n", after: "\n```" },
+];
+
 const SERVER = import.meta.env.SSR || import.meta.env.MODE === "production";
 const serverOnlyError = () => Promise.reject(new Error("browser only"));
 
@@ -94,7 +108,9 @@ export default function Editor(props: EditorProps) {
 		try {
 			const s = session.current;
 			const converted = await toWebp(file);
+			// og.png は公開時に描く OG 画像の名前なので、記事の画像には使わない
 			const taken = new Set([
+				"og.png",
 				...s.tempUrls.keys(),
 				...s.serverImages,
 				...props.publishedFiles,
@@ -281,6 +297,16 @@ export default function Editor(props: EditorProps) {
 				session.current.dirty || !session.current.draftId
 					? await saveDraft()
 					: session.current.draftId;
+			setBusy("OG 画像を作成中…");
+			const source = view.current?.doc() ?? props.source;
+			const { ogImage } = await (SERVER
+				? serverOnlyError()
+				: import("../editor/ogImage"));
+			await request(`/api/drafts/${id}/files/og.png`, {
+				method: "PUT",
+				body: await ogImage(getField(source, "title") ?? slug),
+				headers: { "content-type": "image/png" },
+			});
 			setBusy("GitHub の認証を待っています…");
 			await auth;
 			authorized = true;
@@ -408,6 +434,33 @@ export default function Editor(props: EditorProps) {
 					</button>
 				</span>
 			</div>
+			{/* スマホでも書式を入れやすいように。押してもエディタのフォーカスとキーボードを保つ */}
+			{!preview && (
+				<div
+					class="flex gap-2 overflow-x-auto pb-1"
+					role="toolbar"
+					aria-label="書式"
+				>
+					{FORMATS.map((f) => (
+						<button
+							type="button"
+							class="admin-button shrink-0"
+							aria-label={f.label}
+							title={f.label}
+							onPointerDown={(e: Event) => e.preventDefault()}
+							onClick={() => {
+								const editor = view.current;
+								if (!editor) return;
+								if ("prefix" in f) editor.prefix(f.prefix);
+								else editor.wrap(f.before, f.after);
+								editor.focus();
+							}}
+						>
+							{f.text}
+						</button>
+					))}
+				</div>
+			)}
 			<div class="flex flex-col gap-3 empty:hidden">
 				{busy && <p class="text-secondary text-sm">{busy}</p>}
 				{message && (

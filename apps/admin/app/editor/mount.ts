@@ -8,6 +8,7 @@ import {
 import { EditorState, type Extension } from "@codemirror/state";
 import { EditorView, keymap, placeholder } from "@codemirror/view";
 import { assist } from "./assist";
+import { prefixLines, wrapSelection } from "./format";
 import { livePreview, refreshImages } from "./livePreview";
 import { markdownSupport } from "./markdown";
 
@@ -17,6 +18,8 @@ export type EditorHandle = {
 	toJSON(): unknown;
 	restore(json: unknown): void;
 	insert(text: string, cursorOffset: number): void;
+	wrap(before: string, after: string): void;
+	prefix(prefix: string): void;
 	refreshImages(): void;
 	focus(): void;
 	destroy(): void;
@@ -105,6 +108,9 @@ export function mountEditor(options: {
 				effects: refreshImages.of(null),
 			});
 		},
+		wrap: (before, after) =>
+			view.dispatch(wrapSelection(view.state, before, after)),
+		prefix: (prefix) => view.dispatch(prefixLines(view.state, prefix)),
 		refreshImages: () => view.dispatch({ effects: refreshImages.of(null) }),
 		focus: () => view.focus(),
 		destroy: () => view.destroy(),
