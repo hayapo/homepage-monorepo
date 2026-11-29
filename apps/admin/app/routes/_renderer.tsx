@@ -20,8 +20,8 @@ export default jsxRenderer(({ children, title }) => (
 			<Script src="/app/client.ts" async />
 		</head>
 		<body class="min-h-svh bg-background font-mono text-primary">
-			<header class="page-grid border-b border-gray-6 py-3">
-				<nav class="col-[content] flex items-center gap-4">
+			<header class="border-b border-gray-6 py-3">
+				<nav class="mx-auto flex max-w-2xl items-center gap-4 px-4">
 					<a href="/" class="font-semibold">
 						hayapo.dev admin
 					</a>
@@ -30,8 +30,8 @@ export default jsxRenderer(({ children, title }) => (
 					</a>
 				</nav>
 			</header>
-			<main class="page-grid min-w-0 py-4">
-				<div class="col-[content] min-w-0">{children}</div>
+			<main class="py-4">
+				<div class="mx-auto min-w-0 max-w-2xl px-4">{children}</div>
 			</main>
 		</body>
 	</html>
