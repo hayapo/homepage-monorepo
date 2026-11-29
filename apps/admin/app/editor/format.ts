@@ -17,8 +17,11 @@ export const wrapSelection = (
 		),
 	}));
 
-/** 選択範囲にかかる各行の頭に prefix を足す */
-export function prefixLines(state: EditorState, prefix: string) {
+/** 選択範囲にかかる各行の頭に prefix を足す。関数なら行の順番（0 から）から作る */
+export function prefixLines(
+	state: EditorState,
+	prefix: string | ((i: number) => string),
+) {
 	const lines = new Set<number>();
 	for (const range of state.selection.ranges) {
 		const last = state.doc.lineAt(range.to).number;
@@ -26,9 +29,32 @@ export function prefixLines(state: EditorState, prefix: string) {
 			lines.add(n);
 	}
 	return {
-		changes: [...lines].map((n) => ({
+		changes: [...lines].map((n, i) => ({
 			from: state.doc.line(n).from,
-			insert: prefix,
+			insert: typeof prefix === "string" ? prefix : prefix(i),
 		})),
+	};
+}
+
+/** カーソルの位置に、まだ使っていない番号の脚注を入れ、末尾に定義を足してそこへカーソルを移す */
+export function insertFootnote(state: EditorState) {
+	const used = new Set(
+		[...state.doc.toString().matchAll(/\[\^([^\]\s[]+)\]/g)].map((m) => m[1]),
+	);
+	let n = 1;
+	while (used.has(String(n))) n++;
+	const end = state.doc.length;
+	const definition = `${/\n\s*$/.test(state.doc.toString()) || end === 0 ? "" : "\n"}\n[^${n}]: `;
+	const reference = `[^${n}]`;
+	const head = state.selection.main.head;
+	return {
+		changes: [
+			{ from: head, insert: reference },
+			{ from: end, insert: definition },
+		],
+		selection: EditorSelection.cursor(
+			end + reference.length + definition.length,
+		),
+		scrollIntoView: true,
 	};
 }

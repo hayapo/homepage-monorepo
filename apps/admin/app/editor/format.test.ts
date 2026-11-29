@@ -1,6 +1,6 @@
 import { EditorSelection, EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
-import { prefixLines, wrapSelection } from "./format";
+import { insertFootnote, prefixLines, wrapSelection } from "./format";
 
 const apply = (
 	state: EditorState,
@@ -39,5 +39,34 @@ describe("prefixLines", () => {
 		});
 		const next = apply(state, prefixLines(state, "- "));
 		expect(next.doc.toString()).toBe("- one\n- two\nthree");
+	});
+});
+
+describe("prefixLines with numbers", () => {
+	it("numbers the selected lines in order", () => {
+		const state = EditorState.create({
+			doc: "a\nb\nc",
+			selection: EditorSelection.range(0, 5),
+		});
+		const next = apply(
+			state,
+			prefixLines(state, (i) => `${i + 1}. `),
+		);
+		expect(next.doc.toString()).toBe("1. a\n2. b\n3. c");
+	});
+});
+
+describe("insertFootnote", () => {
+	it("uses the next free number and moves the cursor to its definition", () => {
+		const doc = "x[^1] y[^2] z\n\n[^1]: one\n[^2]: two";
+		const state = EditorState.create({
+			doc,
+			selection: EditorSelection.cursor(doc.indexOf(" z")),
+		});
+		const next = apply(state, insertFootnote(state));
+		expect(next.doc.toString()).toBe(
+			"x[^1] y[^2][^3] z\n\n[^1]: one\n[^2]: two\n\n[^3]: ",
+		);
+		expect(next.selection.main.head).toBe(next.doc.length);
 	});
 });

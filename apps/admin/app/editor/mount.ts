@@ -3,12 +3,14 @@ import {
 	history,
 	historyField,
 	historyKeymap,
+	indentLess,
+	indentMore,
 	indentWithTab,
 } from "@codemirror/commands";
 import { EditorState, type Extension } from "@codemirror/state";
 import { EditorView, keymap, placeholder } from "@codemirror/view";
 import { assist } from "./assist";
-import { prefixLines, wrapSelection } from "./format";
+import { insertFootnote, prefixLines, wrapSelection } from "./format";
 import { livePreview, refreshImages } from "./livePreview";
 import { markdownSupport } from "./markdown";
 
@@ -19,7 +21,9 @@ export type EditorHandle = {
 	restore(json: unknown): void;
 	insert(text: string, cursorOffset: number): void;
 	wrap(before: string, after: string): void;
-	prefix(prefix: string): void;
+	prefix(prefix: string | ((i: number) => string)): void;
+	indent(more: boolean): void;
+	footnote(): void;
 	refreshImages(): void;
 	focus(): void;
 	destroy(): void;
@@ -111,6 +115,8 @@ export function mountEditor(options: {
 		wrap: (before, after) =>
 			view.dispatch(wrapSelection(view.state, before, after)),
 		prefix: (prefix) => view.dispatch(prefixLines(view.state, prefix)),
+		indent: (more) => void (more ? indentMore : indentLess)(view),
+		footnote: () => view.dispatch(insertFootnote(view.state)),
 		refreshImages: () => view.dispatch({ effects: refreshImages.of(null) }),
 		focus: () => view.focus(),
 		destroy: () => view.destroy(),

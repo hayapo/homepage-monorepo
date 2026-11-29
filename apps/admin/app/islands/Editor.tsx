@@ -42,18 +42,31 @@ const autosaveKey = (draftId: string | null, publishedSlug: string | null) =>
 			? `autosave:entry:${publishedSlug}`
 			: "autosave:new";
 
-const FORMATS: (
-	| { text: string; label: string; prefix: string }
-	| { text: string; label: string; before: string; after: string }
-)[] = [
-	{ text: "#", label: "見出し", prefix: "## " },
-	{ text: "B", label: "太字", before: "**", after: "**" },
-	{ text: "I", label: "斜体", before: "*", after: "*" },
-	{ text: "[]()", label: "リンク", before: "[", after: "](url)" },
-	{ text: "-", label: "リスト", prefix: "- " },
-	{ text: ">", label: "引用", prefix: "> " },
-	{ text: "`", label: "コード", before: "`", after: "`" },
-	{ text: "```", label: "コードブロック", before: "```\n", after: "\n```" },
+const FORMATS: {
+	text: string;
+	label: string;
+	run: (editor: EditorHandle) => void;
+}[] = [
+	{ text: "#", label: "見出し", run: (e) => e.prefix("## ") },
+	{ text: "B", label: "太字", run: (e) => e.wrap("**", "**") },
+	{ text: "I", label: "斜体", run: (e) => e.wrap("*", "*") },
+	{ text: "[]()", label: "リンク", run: (e) => e.wrap("[", "](url)") },
+	{ text: "-", label: "リスト", run: (e) => e.prefix("- ") },
+	{
+		text: "1.",
+		label: "番号付きリスト",
+		run: (e) => e.prefix((i) => `${i + 1}. `),
+	},
+	{ text: "⇥", label: "インデントを上げる", run: (e) => e.indent(true) },
+	{ text: "⇤", label: "インデントを下げる", run: (e) => e.indent(false) },
+	{ text: ">", label: "引用", run: (e) => e.prefix("> ") },
+	{ text: "`", label: "コード", run: (e) => e.wrap("`", "`") },
+	{
+		text: "```",
+		label: "コードブロック",
+		run: (e) => e.wrap("```\n", "\n```"),
+	},
+	{ text: "[^]", label: "脚注", run: (e) => e.footnote() },
 ];
 
 const SERVER = import.meta.env.SSR || import.meta.env.MODE === "production";
@@ -451,8 +464,7 @@ export default function Editor(props: EditorProps) {
 							onClick={() => {
 								const editor = view.current;
 								if (!editor) return;
-								if ("prefix" in f) editor.prefix(f.prefix);
-								else editor.wrap(f.before, f.after);
+								f.run(editor);
 								editor.focus();
 							}}
 						>
