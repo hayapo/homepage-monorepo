@@ -9,3 +9,8 @@ export function blogUrl(path = "/"): string {
 export const homeUrl = import.meta.env.DEV
 	? "http://localhost:5173/"
 	: "https://hayapo.dev/";
+
+/** OGP 用に、blogUrl() などで作ったパスを絶対 URL にする */
+export function absoluteUrl(path: string): string {
+	return `${import.meta.env.DEV ? "http://localhost:5174" : "https://hayapo.dev"}${path}`;
+}

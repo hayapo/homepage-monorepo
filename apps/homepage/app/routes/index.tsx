@@ -1,7 +1,7 @@
 import { createRoute } from "honox/factory";
 import { BrandIcon } from "../components/BrandIcon";
 import { languages, MAX_LEVEL } from "../lib/languages";
-import { blogURL, socials } from "../lib/socials";
+import { socials } from "../lib/socials";
 
 /** 習熟度バーで、習熟度1あたりに使う文字数 */
 const CHARS_PER_LEVEL = 3;
@@ -18,9 +18,12 @@ const twoColumnClass = "grid w-fit gap-x-16 gap-y-2 sm:gap-x-24 md:gap-x-32";
 export default createRoute((c) =>
 	c.render(
 		// セクション間の間隔は、md 以上では画面の高さに余裕があるほど広げる（24〜64px）。md 未満は 32px 固定。
-		// shortcut: 43.5rem はヘッダー・フッター・中身を足した高さ（約 696px）の手計算。中身が増えたら直す
-		<div class="flex flex-col gap-8 pt-2 md:gap-[clamp(1.5rem,calc((100svh-43.5rem)/2),4rem)]">
-			<section class="flex flex-col items-start gap-6">
+		// shortcut: 43rem はヘッダー・フッター・中身を足した高さ（約 688px）の手計算。中身が増えたら直す
+		<div class="flex flex-col gap-8 pt-2 md:gap-[clamp(1.5rem,calc((100svh-43rem)/2),4rem)]">
+			<section class="flex flex-col gap-3">
+				<h2 class="text-xl font-bold">
+					<span class="text-green-11">$</span> whoami
+				</h2>
 				<div class="flex w-full items-center gap-6">
 					<img
 						src="/profile_square.webp"
@@ -30,7 +33,7 @@ export default createRoute((c) =>
 						class="size-24 shrink-0 rounded-full border border-gray-6 sm:size-32"
 					/>
 					<div class="flex min-w-0 flex-col gap-2">
-						<h2 class="text-2xl font-bold">hayapo</h2>
+						<p class="text-2xl font-bold">hayapo</p>
 						<p class="text-secondary">
 							Webエンジニアです。TypeScriptとJavaScriptをメインに使用しています。
 						</p>
@@ -39,17 +42,12 @@ export default createRoute((c) =>
 						</p>
 					</div>
 				</div>
-				<a
-					href={blogURL}
-					class="rounded-sm border border-gray-6 px-4 py-2 transition-colors hover:border-green-8 hover:bg-green-4 hover:text-green-12 focus-visible:border-green-8 focus-visible:bg-green-4 focus-visible:text-green-12"
-				>
-					<span class="text-green-11">$</span> cd ~/blog →
-				</a>
 			</section>
 
 			<section class="flex flex-col gap-3">
 				<h2 class="text-xl font-bold">
-					<span class="text-green-11">##</span> languages
+					<span class="text-green-11">$</span> ls ~/languages{" "}
+					<span class="text-secondary">&&</span> show-level
 				</h2>
 				{/* table の意味は保ったまま、列の間隔は grid の gap で空ける */}
 				<table class={twoColumnClass} style={twoColumnStyle}>
@@ -101,7 +99,7 @@ export default createRoute((c) =>
 
 			<section class="flex flex-col gap-3">
 				<h2 class="text-xl font-bold">
-					<span class="text-green-11">##</span> socials
+					<span class="text-green-11">$</span> ls ~/socials
 				</h2>
 				{/* 列の幅と間隔は languages の表と共通。行はリンクの箱を残すため subgrid にする */}
 				<ul class={twoColumnClass} style={twoColumnStyle}>

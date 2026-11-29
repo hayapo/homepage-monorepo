@@ -62,4 +62,4 @@ export const socials: Social[] = [
 ];
 
 /** hayapo.dev 配下のページ。ヘッダーの補完ウィンドウに候補として出す */
-export const pages = [{ name: "blog", description: "ブログ", url: blogURL }];
+export const pages = [{ name: "blog", description: "blog", url: blogURL }];

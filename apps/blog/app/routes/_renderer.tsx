@@ -4,17 +4,40 @@ import { jsxRenderer } from "hono/jsx-renderer";
 import { HasIslands, Link, Script } from "honox/server";
 import { Footer } from "../components/Footer/Footer";
 import { Header } from "../Header/Header";
-import { blogUrl } from "../lib/url";
+import { absoluteUrl, blogUrl } from "../lib/url";
 
-export default jsxRenderer(({ children }, c) => {
+const SITE_NAME = "hayapo.dev/blog";
+const SITE_DESCRIPTION = "hayapo のブログ";
+
+export default jsxRenderer(({ children, title, description, image }, c) => {
+	const pageDescription = description ?? SITE_DESCRIPTION;
 	return (
 		<html lang="ja">
 			<head>
 				<meta charset="utf-8" />
 				<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-				<title>hayapo.dev</title>
+				<title>{title ? `${title} | ${SITE_NAME}` : SITE_NAME}</title>
 				<meta name="author" content="hayapo" />
-				<link rel="icon" type="image/png" href={blogUrl("/favicon.png")} />
+				<meta name="description" content={pageDescription} />
+				<meta property="og:title" content={title ?? SITE_NAME} />
+				<meta property="og:description" content={pageDescription} />
+				<meta property="og:url" content={absoluteUrl(c.req.path)} />
+				<meta property="og:type" content={title ? "article" : "website"} />
+				<meta property="og:site_name" content={SITE_NAME} />
+				{/* 記事は管理画面で作った og.png を大きく、ほかのページはホームページのプロフィール画像を小さく出す */}
+				<meta
+					property="og:image"
+					content={
+						image
+							? absoluteUrl(image)
+							: "https://hayapo.dev/profile_square.webp"
+					}
+				/>
+				<meta
+					name="twitter:card"
+					content={image ? "summary_large_image" : "summary"}
+				/>
+				<link rel="icon" type="image/webp" href={blogUrl("/favicon.webp")} />
 				{/* 遷移アニメーションの対象（タイトルと公開日）が解析されるまで描画を待つ */}
 				{c.req.path.startsWith(blogUrl("/entries/")) &&
 					// hono/jsx の <link> は blocking 属性を取り除くので、生の HTML で出す
