@@ -21,7 +21,7 @@ export type EditorHandle = {
 	restore(json: unknown): void;
 	insert(text: string, cursorOffset: number): void;
 	wrap(before: string, after: string): void;
-	prefix(prefix: string | ((i: number) => string)): void;
+	prefix(prefix: string | ((i: number, text: string) => string)): void;
 	indent(more: boolean): void;
 	footnote(): void;
 	refreshImages(): void;

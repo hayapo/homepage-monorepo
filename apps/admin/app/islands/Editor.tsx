@@ -47,7 +47,14 @@ const FORMATS: {
 	label: string;
 	run: (editor: EditorHandle) => void;
 }[] = [
-	{ text: "#", label: "見出し", run: (e) => e.prefix("## ") },
+	{
+		text: "#",
+		label: "見出し",
+		run: (e) =>
+			e.prefix((_, text) =>
+				/^#{6} /.test(text) ? "" : /^#{1,5} /.test(text) ? "#" : "# ",
+			),
+	},
 	{ text: "B", label: "太字", run: (e) => e.wrap("**", "**") },
 	{ text: "I", label: "斜体", run: (e) => e.wrap("*", "*") },
 	{ text: "[]()", label: "リンク", run: (e) => e.wrap("[", "](url)") },
@@ -446,31 +453,30 @@ export default function Editor(props: EditorProps) {
 					</button>
 				</span>
 			</div>
-			{!preview && (
-				<div
-					class="flex gap-2 overflow-x-auto pb-1"
-					role="toolbar"
-					aria-label="書式"
-				>
-					{FORMATS.map((f) => (
-						<button
-							type="button"
-							class="admin-button shrink-0"
-							aria-label={f.label}
-							title={f.label}
-							onPointerDown={(e: Event) => e.preventDefault()}
-							onClick={() => {
-								const editor = view.current;
-								if (!editor) return;
-								f.run(editor);
-								editor.focus();
-							}}
-						>
-							{f.text}
-						</button>
-					))}
-				</div>
-			)}
+			<div
+				hidden={preview}
+				class="flex gap-2 overflow-x-auto pb-1"
+				role="toolbar"
+				aria-label="書式"
+			>
+				{FORMATS.map((f) => (
+					<button
+						type="button"
+						class="admin-button shrink-0"
+						aria-label={f.label}
+						title={f.label}
+						onPointerDown={(e: Event) => e.preventDefault()}
+						onClick={() => {
+							const editor = view.current;
+							if (!editor) return;
+							f.run(editor);
+							editor.focus();
+						}}
+					>
+						{f.text}
+					</button>
+				))}
+			</div>
 			<div class="flex flex-col gap-3 empty:hidden">
 				{busy && <p class="text-secondary text-sm">{busy}</p>}
 				{message && (

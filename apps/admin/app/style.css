@@ -9,6 +9,10 @@
 	--color-secondary: var(--color-gray-11);
 }
 
+html {
+	scrollbar-gutter: stable;
+}
+
 .admin-button {
 	@apply inline-block border border-gray-7 px-2 py-0.5 text-sm hover:bg-gray-3 disabled:opacity-50;
 }

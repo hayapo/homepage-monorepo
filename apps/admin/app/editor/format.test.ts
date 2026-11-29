@@ -56,6 +56,19 @@ describe("prefixLines with numbers", () => {
 	});
 });
 
+describe("prefixLines with line text", () => {
+	it("deepens headings one level per line", () => {
+		const state = EditorState.create({
+			doc: "a\n# b\n###### c",
+			selection: EditorSelection.range(0, 14),
+		});
+		const deepen = (_: number, text: string) =>
+			/^#{6} /.test(text) ? "" : /^#{1,5} /.test(text) ? "#" : "# ";
+		const next = apply(state, prefixLines(state, deepen));
+		expect(next.doc.toString()).toBe("# a\n## b\n###### c");
+	});
+});
+
 describe("insertFootnote", () => {
 	it("uses the next free number and moves the cursor to its definition", () => {
 		const doc = "x[^1] y[^2] z\n\n[^1]: one\n[^2]: two";

@@ -18,7 +18,7 @@ export const wrapSelection = (
 
 export function prefixLines(
 	state: EditorState,
-	prefix: string | ((i: number) => string),
+	prefix: string | ((i: number, text: string) => string),
 ) {
 	const lines = new Set<number>();
 	for (const range of state.selection.ranges) {
@@ -29,7 +29,8 @@ export function prefixLines(
 	return {
 		changes: [...lines].map((n, i) => ({
 			from: state.doc.line(n).from,
-			insert: typeof prefix === "string" ? prefix : prefix(i),
+			insert:
+				typeof prefix === "string" ? prefix : prefix(i, state.doc.line(n).text),
 		})),
 	};
 }
