@@ -33,3 +33,28 @@
 			) minmax(1rem, 1fr) [full-end];
 	}
 }
+
+.cd-prompt {
+	anchor-name: --cd-prompt;
+}
+
+.cd-prompt-list {
+	position: fixed;
+	inset: auto;
+	margin: 0;
+	padding: 0.125rem 0 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	overflow: visible;
+	top: var(--header-height);
+	right: 1rem;
+}
+
+@supports (top: anchor(bottom)) {
+	.cd-prompt-list {
+		position-anchor: --cd-prompt;
+		top: anchor(bottom, var(--header-height));
+		right: anchor(right, 1rem);
+	}
+}

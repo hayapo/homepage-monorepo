@@ -410,7 +410,7 @@ export default function Editor(props: EditorProps) {
 				<span class="text-secondary">
 					一時保存 {time(autosavedAt)} ／ 下書き保存 {time(draftSavedAt)}
 				</span>
-				<span class="ml-auto flex flex-wrap gap-2">
+				<span class="flex flex-wrap gap-2 md:ml-auto">
 					<label class="admin-button cursor-pointer">
 						画像を追加
 						<input
