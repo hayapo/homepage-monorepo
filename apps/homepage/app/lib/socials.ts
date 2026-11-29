@@ -13,8 +13,9 @@ export const MASTODON_ID = "hayapo";
 export const BLUESKY_ID = "hayapo.dev";
 export const ZENN_ID = "hayapo_2501";
 
+// 開発中は homepage の開発サーバーが /blog を中継するので、相対パスにする（Tunnel 越しでも開ける）
 export const blogURL = import.meta.env.DEV
-	? "http://localhost:5174/blog/"
+	? "/blog/"
 	: "https://hayapo.dev/blog";
 
 type Social = {

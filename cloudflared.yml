@@ -1,0 +1,9 @@
+# スマホから開発サーバーを見るための Cloudflare Tunnel（pnpm tunnel）。手順はルートの README
+# 認証情報は cloudflared tunnel create が ~/.cloudflared/ に置くので、ここには書かない
+tunnel: hayapo-dev
+ingress:
+  - hostname: dev.hayapo.dev
+    service: http://localhost:5173
+  - hostname: dev-admin.hayapo.dev
+    service: http://localhost:5175
+  - service: http_status:404

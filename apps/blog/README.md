@@ -65,7 +65,7 @@ Redirect RuleはCloudflareダッシュボードで `hayapo.dev` のルール作�
 
 参考：[CloudflareのRedirect Rule作成手順](https://developers.cloudflare.com/rules/url-forwarding/single-redirects/create-dashboard/)
 
-Cloudflareの設定はローカルには適用されません。開発中はブログのポートへ直接アクセスします。ブログのVite開発サーバーには、ローカルでの `/blog` → `/blog/` のリダイレクトを残しています。
+Cloudflareの設定はローカルには適用されません。開発中は homepage の開発サーバー（http://localhost:5173）が `/blog` をブログの開発サーバー（5174）へ中継するので、http://localhost:5173/blog/ で本番と同じパスで開けます。ブログのVite開発サーバーには、ローカルでの `/blog` → `/blog/` のリダイレクトを残しています。
 
 本番のデプロイは Cloudflare Workers Builds が `main` への push を受けて行います（設定は下記）。手元からのデプロイは非常時だけにします。
 

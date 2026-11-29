@@ -126,7 +126,8 @@ export default defineConfig(({ mode }) => {
 	const basePath = base.replace(/\/$/, "");
 	return {
 		base,
-		server: { port: 5174, strictPort: true },
+		// homepage の開発サーバーが /blog を中継するので、Tunnel のホスト名がそのまま届く
+		server: { port: 5174, strictPort: true, allowedHosts: ["dev.hayapo.dev"] },
 		root,
 		build: {
 			modulePreload: {

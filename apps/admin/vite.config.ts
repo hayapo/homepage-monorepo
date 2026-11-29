@@ -5,7 +5,12 @@ import honox from "honox/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-	server: { port: 5175, strictPort: true },
+	// スマホから Cloudflare Tunnel 越しに開くときのホスト名（ルートの cloudflared.yml）
+	server: {
+		port: 5175,
+		strictPort: true,
+		allowedHosts: ["dev-admin.hayapo.dev"],
+	},
 	build: {
 		rollupOptions: {
 			output: {

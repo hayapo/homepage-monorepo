@@ -48,6 +48,20 @@ pnpm --filter blog dev
 pnpm --filter homepage dev
 ```
 
+## スマホから開発サーバーを見る
+
+Cloudflare Tunnel で手元の開発サーバーを `dev.hayapo.dev`（homepage と `/blog`）と `dev-admin.hayapo.dev`（admin）に出し、本番の admin と同じ Cloudflare Access で守ります。開発中の admin は Access の検証を省くので、Access を設定する前にトンネルを動かさないでください。
+
+初回だけ:
+
+1. `brew install cloudflared`
+2. `cloudflared tunnel login`（ブラウザで `hayapo.dev` のゾーンを選ぶ）
+3. `cloudflared tunnel create hayapo-dev`（認証情報は `~/.cloudflared/` に置かれ、リポジトリには入らない）
+4. `cloudflared tunnel route dns hayapo-dev dev.hayapo.dev` と `cloudflared tunnel route dns hayapo-dev dev-admin.hayapo.dev`
+5. Zero Trust の Access → Applications で、`dev.hayapo.dev` と `dev-admin.hayapo.dev` を対象に Self-hosted アプリケーションを作る。Policy は本番の admin と同じにする（自分のメールアドレス、Login Method = GitHub）。
+
+ふだんは `pnpm dev` と `pnpm tunnel` を別々のターミナルで動かし、スマホで https://dev.hayapo.dev/ と https://dev-admin.hayapo.dev/ を開きます。トンネルの振り分けはルートの `cloudflared.yml` にあります。トンネル越しの admin からは公開できません（GitHub の OAuth の戻り先が本番の `admin.hayapo.dev` のため）。
+
 ## メモ
 
 - ルートのコマンドは Turborepo 経由で各パッケージの同名タスクを実行します。
