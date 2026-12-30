@@ -1,4 +1,8 @@
-import { CODE_THEME, rehypeArticleLinks } from "@repo/blog-content/mdx";
+import {
+	CODE_THEME,
+	rehypeArticleLinks,
+	rehypeMermaid,
+} from "@repo/blog-content/mdx";
 import type { Element, Root } from "hast";
 import rehypePrettyCode from "rehype-pretty-code";
 import rehypeSlug from "rehype-slug";
@@ -106,6 +110,7 @@ export async function renderBody(
 		.use(rehypeArticleLinks)
 		.use(rehypeLocalImages(images))
 		.use(collectHeadings(headings))
+		.use(rehypeMermaid)
 		.use(rehypePrettyCode, {
 			theme: CODE_THEME,
 			getHighlighter: async () => shiki,

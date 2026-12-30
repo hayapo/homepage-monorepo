@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "hono/jsx";
 import { request } from "../editor/api";
 import { authorizeGitHub } from "../editor/githubAuth";
-import { toWebp, uniqueName } from "../editor/images";
+import { toUploadImage, uniqueName } from "../editor/images";
 import type { EditorHandle } from "../editor/mount";
 import {
 	type Autosave,
@@ -92,6 +92,7 @@ const pageCss = () =>
 
 export default function Editor(props: EditorProps) {
 	const host = useRef<HTMLDivElement>(null);
+	const bar = useRef<HTMLDivElement>(null);
 	const view = useRef<EditorHandle | null>(null);
 	const session = useRef({
 		draftId: props.draftId,
@@ -127,7 +128,7 @@ export default function Editor(props: EditorProps) {
 		if (!editor || !file.type.startsWith("image/")) return;
 		try {
 			const s = session.current;
-			const converted = await toWebp(file);
+			const converted = await toUploadImage(file);
 			const taken = new Set([
 				"og.png",
 				...s.tempUrls.keys(),
@@ -146,7 +147,8 @@ export default function Editor(props: EditorProps) {
 
 	useEffect(() => {
 		const parent = host.current;
-		if (!parent) return;
+		const stickyBar = bar.current;
+		if (!parent || !stickyBar) return;
 		const s = session.current;
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		let destroyed = false;
@@ -159,6 +161,7 @@ export default function Editor(props: EditorProps) {
 				if (destroyed) return;
 				const editor = mountEditor({
 					parent,
+					stickyBar,
 					source: props.source,
 					resolveImage,
 					onSave: () => void saveDraft().catch(() => {}),
@@ -398,84 +401,89 @@ export default function Editor(props: EditorProps) {
 
 	return (
 		<div class="flex flex-col gap-3">
-			<div class="sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-gray-6 bg-background py-2 text-sm">
-				<label class="flex items-center gap-1">
-					slug
-					<input
-						id="slug"
-						class="w-48 border border-gray-7 bg-gray-2 px-1"
-						value={slug}
-						readOnly={Boolean(props.publishedSlug)}
-						onInput={(e: Event) => {
-							session.current.dirty = true;
-							setSlug((e.currentTarget as HTMLInputElement).value);
-						}}
-						pattern="[a-z0-9]+(-[a-z0-9]+)*"
-					/>
-				</label>
-				<span class="text-secondary">
-					一時保存 {time(autosavedAt)} ／ 下書き保存 {time(draftSavedAt)}
-				</span>
-				<span class="flex flex-wrap gap-2 md:ml-auto">
-					<label class="admin-button cursor-pointer">
-						画像を追加
+			<div
+				ref={bar}
+				class="sticky top-0 z-10 flex flex-col gap-2 border-b border-gray-6 bg-background py-2"
+			>
+				<div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+					<label class="flex items-center gap-1">
+						slug
 						<input
-							type="file"
-							accept="image/*"
-							multiple
-							class="hidden"
-							onChange={pickImage}
+							id="slug"
+							class="w-48 border border-gray-7 bg-gray-2 px-1"
+							value={slug}
+							readOnly={Boolean(props.publishedSlug)}
+							onInput={(e: Event) => {
+								session.current.dirty = true;
+								setSlug((e.currentTarget as HTMLInputElement).value);
+							}}
+							pattern="[a-z0-9]+(-[a-z0-9]+)*"
 						/>
 					</label>
-					<button
-						type="button"
-						class="admin-button"
-						onClick={() => void togglePreview()}
-						disabled={Boolean(busy)}
-					>
-						{preview ? "エディタに戻る" : "本番プレビュー"}
-					</button>
-					<button
-						type="button"
-						class="admin-button"
-						onClick={() => void saveDraft().catch(() => {})}
-						disabled={Boolean(busy)}
-					>
-						下書き保存
-					</button>
-					<button
-						type="button"
-						class="admin-button admin-primary"
-						onClick={() => void publish()}
-						disabled={Boolean(busy)}
-					>
-						{props.publishedSlug ? "更新" : "公開"}
-					</button>
-				</span>
-			</div>
-			<div
-				hidden={preview}
-				class="flex gap-2 overflow-x-auto pb-1"
-				role="toolbar"
-				aria-label="書式"
-			>
-				{FORMATS.map((f) => (
-					<button
-						type="button"
-						class="admin-button shrink-0"
-						aria-label={f.label}
-						title={f.label}
-						onPointerDown={(e: Event) => e.preventDefault()}
-						onClick={() => {
-							const editor = view.current;
-							if (!editor) return;
-							f.run(editor);
-							editor.focus();
-						}}
-					>
-						{f.text}
-					</button>
-				))}
+					<span class="text-secondary">
+						一時保存 {time(autosavedAt)} ／ 下書き保存 {time(draftSavedAt)}
+					</span>
+					<span class="flex flex-wrap gap-2 md:ml-auto">
+						<label class="admin-button cursor-pointer">
+							画像を追加
+							<input
+								type="file"
+								accept="image/*"
+								multiple
+								class="hidden"
+								onChange={pickImage}
+							/>
+						</label>
+						<button
+							type="button"
+							class="admin-button"
+							onClick={() => void togglePreview()}
+							disabled={Boolean(busy)}
+						>
+							{preview ? "エディタに戻る" : "本番プレビュー"}
+						</button>
+						<button
+							type="button"
+							class="admin-button"
+							onClick={() => void saveDraft().catch(() => {})}
+							disabled={Boolean(busy)}
+						>
+							下書き保存
+						</button>
+						<button
+							type="button"
+							class="admin-button admin-primary"
+							onClick={() => void publish()}
+							disabled={Boolean(busy)}
+						>
+							{props.publishedSlug ? "更新" : "公開"}
+						</button>
+					</span>
+				</div>
+				<div
+					hidden={preview}
+					class="flex gap-2 overflow-x-auto"
+					role="toolbar"
+					aria-label="書式"
+				>
+					{FORMATS.map((f) => (
+						<button
+							type="button"
+							class="admin-button shrink-0"
+							aria-label={f.label}
+							title={f.label}
+							onPointerDown={(e: Event) => e.preventDefault()}
+							onClick={() => {
+								const editor = view.current;
+								if (!editor) return;
+								f.run(editor);
+								editor.focus();
+							}}
+						>
+							{f.text}
+						</button>
+					))}
+				</div>
 			</div>
 			<div class="flex flex-col gap-3 empty:hidden">
 				{busy && <p class="text-secondary text-sm">{busy}</p>}

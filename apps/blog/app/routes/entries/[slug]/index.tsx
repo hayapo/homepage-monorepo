@@ -2,6 +2,7 @@ import { Article } from "@repo/blog-content/Article";
 import { ssgParams } from "hono/ssg";
 import { createRoute } from "honox/factory";
 import ContentTree from "../../../islands/ContentTree";
+import Mermaid from "../../../islands/Mermaid";
 import { getAllEntries, getEntryByEntryName } from "../../../lib/entries";
 import { blogUrl } from "../../../lib/url";
 
@@ -29,6 +30,7 @@ export default createRoute(
 				toc={<ContentTree headings={entry.headings} />}
 			>
 				{entry.Component({})}
+				<Mermaid />
 			</Article>,
 			{
 				title: entry.frontmatter.title,

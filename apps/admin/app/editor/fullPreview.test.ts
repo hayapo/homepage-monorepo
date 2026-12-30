@@ -44,4 +44,13 @@ describe("full preview", () => {
 		expect(html).toContain('src="data:image/webp;base64,AAAA"');
 		expect(headings).toEqual([{ depth: 2, id: "part-one", text: "Part one" }]);
 	});
+
+	it("turns mermaid code blocks into diagram sources instead of highlighting them", async () => {
+		const { html } = await renderBody(
+			`${fm}\`\`\`mermaid\ngraph TD\n  A --> B\n\`\`\`\n`,
+			new Map(),
+		);
+		expect(html).toContain('<pre class="mermaid">graph TD\n  A --> B\n</pre>');
+		expect(html).not.toContain("data-rehype-pretty-code-figure");
+	});
 });

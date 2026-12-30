@@ -181,6 +181,7 @@ export default defineConfig(({ mode }) => {
 							"./app/entries/**/*.jpg",
 							"./app/entries/**/*.jpeg",
 							"./app/entries/**/*.webp",
+							"./app/entries/**/*.svg",
 						],
 						dest: path.join(
 							"public",
