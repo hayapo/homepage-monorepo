@@ -111,6 +111,9 @@ export default function Editor(props: EditorProps) {
 	const [message, setMessage] = useState("");
 	const [preview, setPreview] = useState(false);
 	const [previewHtml, setPreviewHtml] = useState("");
+	const [charCount, setCharCount] = useState<number | null>(null);
+	const [countFailed, setCountFailed] = useState(false);
+	const recount = useRef<() => void>(() => {});
 
 	const resolveImage = (name: string): string | null => {
 		const s = session.current;
@@ -151,11 +154,32 @@ export default function Editor(props: EditorProps) {
 		if (!parent || !stickyBar) return;
 		const s = session.current;
 		let timer: ReturnType<typeof setTimeout> | undefined;
+		let countTimer: ReturnType<typeof setTimeout> | undefined;
 		let destroyed = false;
 		const beforeUnload = (event: BeforeUnloadEvent) => {
 			if (s.dirty) event.preventDefault();
 		};
 		window.addEventListener("beforeunload", beforeUnload);
+		const worker = SERVER
+			? undefined
+			: new Worker(new URL("../editor/charCount.worker.ts", import.meta.url), {
+					type: "module",
+				});
+		let requested = 0;
+		let shown = 0;
+		if (worker)
+			worker.onmessage = ({
+				data,
+			}: MessageEvent<{ id: number; count: number }>) => {
+				if (data.id < shown) return;
+				shown = data.id;
+				setCharCount(data.count);
+			};
+		if (worker) worker.onerror = () => setCountFailed(true);
+		recount.current = () => {
+			const editor = view.current;
+			if (editor) worker?.postMessage({ id: ++requested, text: editor.doc() });
+		};
 		void (SERVER ? serverOnlyError() : import("../editor/mount")).then(
 			({ mountEditor }) => {
 				if (destroyed) return;
@@ -171,6 +195,8 @@ export default function Editor(props: EditorProps) {
 					},
 					onChange: (handle) => {
 						s.dirty = true;
+						clearTimeout(countTimer);
+						countTimer = setTimeout(recount.current, 300);
 						clearTimeout(timer);
 						timer = setTimeout(() => {
 							const saved = writeAutosave(s.key, handle.toJSON());
@@ -179,6 +205,7 @@ export default function Editor(props: EditorProps) {
 					},
 				});
 				view.current = editor;
+				recount.current();
 				const saved = readAutosave(s.key);
 				if (saved && autosaveDoc(saved) !== props.source) setRestore(saved);
 				void tempImages(s.key).then((images) => {
@@ -199,6 +226,8 @@ export default function Editor(props: EditorProps) {
 			destroyed = true;
 			window.removeEventListener("beforeunload", beforeUnload);
 			clearTimeout(timer);
+			clearTimeout(countTimer);
+			worker?.terminate();
 			view.current?.destroy();
 		};
 	}, []);
@@ -207,6 +236,7 @@ export default function Editor(props: EditorProps) {
 		const editor = view.current;
 		if (!editor || !restore) return;
 		editor.restore(restore.state);
+		recount.current();
 		session.current.dirty = true;
 		setRestore(null);
 	};
@@ -422,6 +452,10 @@ export default function Editor(props: EditorProps) {
 					</label>
 					<span class="text-secondary">
 						一時保存 {time(autosavedAt)} ／ 下書き保存 {time(draftSavedAt)}
+					</span>
+					<span class="text-secondary tabular-nums">
+						本文 {charCount === null ? "—" : charCount.toLocaleString("ja-JP")}{" "}
+						文字{countFailed && "（数えられません）"}
 					</span>
 					<span class="flex flex-wrap gap-2 md:ml-auto">
 						<label class="admin-button cursor-pointer">
