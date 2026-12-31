@@ -31,6 +31,7 @@ export type EditorHandle = {
 
 export function mountEditor(options: {
 	parent: HTMLElement;
+	stickyBar: HTMLElement;
 	source: string;
 	resolveImage: (name: string) => string | null;
 	onChange: (handle: EditorHandle) => void;
@@ -67,6 +68,9 @@ export function mountEditor(options: {
 		livePreview({ resolveImage: options.resolveImage }),
 		assist,
 		EditorView.lineWrapping,
+		EditorView.scrollMargins.of(() => ({
+			top: options.stickyBar.offsetHeight,
+		})),
 		EditorView.theme({
 			".cm-line": { padding: "0" },
 			".cm-line.cm-lp-codeblock": { paddingInline: "0.5rem" },

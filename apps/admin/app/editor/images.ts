@@ -1,4 +1,4 @@
-export async function toWebp(
+export async function toUploadImage(
 	file: File,
 ): Promise<{ name: string; blob: Blob }> {
 	const base =
@@ -14,10 +14,13 @@ export async function toWebp(
 	if (!context) throw new Error("画像を変換できませんでした");
 	context.drawImage(bitmap, 0, 0);
 	bitmap.close();
-	return {
-		name: `${base}.webp`,
-		blob: await canvas.convertToBlob({ type: "image/webp", quality: 0.85 }),
-	};
+	const blob = await canvas.convertToBlob({
+		type: "image/webp",
+		quality: 0.85,
+	});
+	const ext = { "image/webp": "webp", "image/png": "png" }[blob.type];
+	if (!ext) throw new Error("画像を変換できませんでした");
+	return { name: `${base}.${ext}`, blob };
 }
 
 export function uniqueName(name: string, taken: Set<string>): string {

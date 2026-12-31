@@ -1,7 +1,7 @@
 import { Style } from "hono/css";
 import { raw } from "hono/html";
 import { jsxRenderer } from "hono/jsx-renderer";
-import { HasIslands, Link, Script } from "honox/server";
+import { Link, Script } from "honox/server";
 import { Footer } from "../components/Footer/Footer";
 import { Header } from "../Header/Header";
 import { absoluteUrl, blogUrl } from "../lib/url";
@@ -44,13 +44,12 @@ export default jsxRenderer(({ children, title, description, image }, c) => {
 						import.meta.env.PROD ? "/static/initTheme.js" : "/app/initTheme.ts",
 					)}
 				/>
-				{import.meta.env.PROD ? (
-					<HasIslands>
-						<Script src={blogUrl("/static/client.js")} async />
-					</HasIslands>
-				) : (
-					<Script src={blogUrl("/app/client.ts")} async />
-				)}
+				<Script
+					src={
+						import.meta.env.PROD ? "/app/client.ts" : blogUrl("/app/client.ts")
+					}
+					async
+				/>
 				<Style />
 				<Link
 					href={

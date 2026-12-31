@@ -1,5 +1,6 @@
 import { Article } from "@repo/blog-content/Article";
 import { isCategory } from "@repo/blog-content/category";
+import { renderMermaid } from "@repo/blog-content/mermaid";
 import { renderToString } from "hono/jsx/dom/server";
 import { getField } from "../lib/frontmatter";
 import { type PreviewHeading, renderBody } from "./fullPreview";
@@ -23,6 +24,30 @@ function toc(headings: PreviewHeading[]): string {
 	return `<aside id="entry-toc" aria-label="content-tree" class="flex flex-col gap-2 p-4 border-2 border-green-4"><span>CONTENT TREE</span><ul class="space-y-1 text-sm">${items}</ul></aside>`;
 }
 
+async function renderMermaidBlocks(html: string, dark: boolean) {
+	if (!html.includes('class="mermaid"')) return html;
+	const doc = new DOMParser().parseFromString(html, "text/html");
+	const mermaid = await renderMermaid(dark);
+	let id = 0;
+	for (const pre of doc.querySelectorAll("pre.mermaid")) {
+		try {
+			const { svg } = await mermaid.render(
+				`mermaid-${id++}`,
+				pre.textContent ?? "",
+			);
+			const figure = doc.createElement("div");
+			figure.innerHTML = svg;
+			pre.replaceWith(figure);
+		} catch (error) {
+			const message = doc.createElement("p");
+			message.setAttribute("role", "alert");
+			message.textContent = `Mermaid: ${error instanceof Error ? error.message : String(error)}`;
+			pre.after(message);
+		}
+	}
+	return doc.body.innerHTML;
+}
+
 export async function previewDocument(options: {
 	source: string;
 	images: Map<string, Blob>;
@@ -38,7 +63,9 @@ export async function previewDocument(options: {
 			),
 		),
 	);
-	const { html, headings } = await renderBody(options.source, dataUrls);
+	const body = await renderBody(options.source, dataUrls);
+	const { headings } = body;
+	const html = await renderMermaidBlocks(body.html, options.dark);
 	const category = getField(options.source, "category");
 	const article = renderToString(
 		Article({

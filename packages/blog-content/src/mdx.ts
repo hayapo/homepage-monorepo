@@ -69,6 +69,39 @@ export const rehypeArticleLinks = () => (tree: RehypeNode) => {
 	addTargetToLinks(tree);
 };
 
+export const rehypeMermaid = () => (tree: RehypeNode) => {
+	const visit = (node: RehypeNode) => {
+		const children = node.children;
+		children?.forEach((child, i) => {
+			const code = child.children?.[0];
+			const classes = code?.properties?.className;
+			if (
+				child.type === "element" &&
+				child.tagName === "pre" &&
+				child.children?.length === 1 &&
+				code?.tagName === "code" &&
+				Array.isArray(classes) &&
+				classes.includes("language-mermaid")
+			) {
+				children[i] = {
+					type: "element",
+					tagName: "pre",
+					properties: { className: ["mermaid"] },
+					children: [
+						{
+							type: "text",
+							value: (code.children ?? [])
+								.map((text) => String(text.value ?? ""))
+								.join(""),
+						},
+					],
+				};
+			} else visit(child);
+		});
+	};
+	visit(tree);
+};
+
 export const remarkPlugins: PluggableList = [
 	remarkFrontmatter,
 	remarkMdxFrontmatter,
@@ -82,5 +115,6 @@ export const rehypePlugins: PluggableList = [
 	[rehypeMdxToc, { name: "headings", skipDepth: [1] }],
 	rehypeArticleLinks,
 	rehypeStringify,
+	rehypeMermaid,
 	[rehypePrettyCode, { theme: CODE_THEME }],
 ];
